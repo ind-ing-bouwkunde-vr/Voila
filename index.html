@@ -432,6 +432,19 @@ nav button{font-size:11.5px}
 .nowline::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .ptitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .xsel{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--bg);font-weight:700;font-size:15px}
+.cwlist{display:flex;flex-direction:column;gap:6px}
+.cwrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--bg);text-align:left;font-weight:700;font-size:15px;border:1.5px solid transparent}
+.cwrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.cwrow:disabled{opacity:.45;cursor:default}
+.cwrow .cwl{flex:1}
+.cwbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+.cwrow.on .cwbox{background:var(--accent);border-color:var(--accent)}
+.cwrow .cnt{font-size:12.5px;color:var(--muted);background:var(--card);border-radius:99px;padding:1px 9px}
+.btn.warnbtn{background:var(--red);box-shadow:none}
+.btn:disabled{opacity:.5}
+#snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:16px;font-weight:700;z-index:31;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-lg);max-width:92vw}
+#snack[hidden]{display:none}
+#snack button{color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent);padding:8px 12px;border-radius:10px;font-weight:800;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -440,6 +453,7 @@ nav button{font-size:11.5px}
 <div id="sheetwrap" class="overlay" hidden><div class="sheet" id="sheet"></div></div>
 <div id="focus" hidden></div>
 <div id="toast"></div>
+<div id="snack" hidden><span></span><button data-act="undo">Ongedaan maken</button></div>
 <script type="module">
 import {firebaseConfig} from "./config.js";
 // ---------- helpers ----------
@@ -866,7 +880,7 @@ function studyWeekTable(start){
   const wk=studyAll().filter(s=>s.date>=start&&s.date<=end),dn=wk.filter(s=>s.done);
   const hrs=m=>{const u=Math.floor(m/60),r=m%60;return u+'u'+(r?' '+r+'m':'')};
   const thisWeek=start===monday(td),A=all();
-  let h=`<section class="sweek ${thisWeek?'cur':''}"><div class="sweekhead"><b>${thisWeek?'Deze week · ':''}${label}</b><span class="hint" style="margin:0">${wk.length?`<b>${dn.length}/${wk.length}</b> studieblokken · ${hrs(dn.reduce((a,x)=>a+minsOf(x.start,x.end),0))} van ${hrs(wk.reduce((a,x)=>a+minsOf(x.start,x.end),0))}`:'nog geen studieblokken gepland'}</span><button class="mini grey" data-act="copyweek" data-v="${start}" title="Losse lessen van vorige week overnemen">Kopieer lessen</button><button class="mini grey" data-act="scopy" data-v="${start}" title="Studieblokken van vorige week overnemen">Kopieer studieblokken</button></div>`;
+  let h=`<section class="sweek ${thisWeek?'cur':''}"><div class="sweekhead"><b>${thisWeek?'Deze week · ':''}${label}</b><span class="hint" style="margin:0">${wk.length?`<b>${dn.length}/${wk.length}</b> studieblokken · ${hrs(dn.reduce((a,x)=>a+minsOf(x.start,x.end),0))} van ${hrs(wk.reduce((a,x)=>a+minsOf(x.start,x.end),0))}`:'nog geen studieblokken gepland'}</span><button class="mini grey" data-act="copyweek" data-v="${start}" title="Losse lessen van vorige week overnemen">Kopieer lessen</button><button class="mini grey" data-act="scopy" data-v="${start}" title="Studieblokken van vorige week overnemen">Kopieer studieblokken</button><button class="mini grey" data-act="cwopen" data-v="${start}" title="Studieblokken, taken of activiteiten uit deze week halen">Week leegmaken</button></div>`;
   h+=`<div class="cal-wrap"><div class="cal">`;
   h+=`<div class="cl corner"></div>`+days.map(d=>dayHeadHtml(d,td)).join('');
   h+=`<div class="cl">Taken &amp; deadlines</div>`+days.map(d=>taskCellHtml(d,td,A)).join('');
@@ -1015,6 +1029,45 @@ async function doExport(btn){
   catch(e){console.error(e);if(msg)msg.textContent='Exporteren lukte niet. Controleer je internet en probeer opnieuw.';btn.disabled=false;btn.textContent='Download Excel'}
 }
 
+
+// ---------- week leegmaken ----------
+function weekContents(st){
+  const en=addDays(st,6),inW=d=>d&&d>=st&&d<=en,days=[...Array(7)].map((_,i)=>addDays(st,i));
+  const mine=Object.values(S.tasks).filter(t=>!t._loc||t._loc==='me');
+  const once=t=>!t.repeat||t.repeat==='none';
+  return {
+    study:mine.filter(t=>t.type==='study'&&inW(t.date)),
+    dayplan:mine.filter(t=>t.type==='studyday'&&inW(t.date)),
+    tasks:mine.filter(t=>!t.type&&!isEv(t)&&visible(t)&&inW(t.date)),
+    events:mine.filter(t=>isEv(t)&&visible(t)&&once(t)&&inW(t.date)&&t.ekind!=='examen'),
+    exams:mine.filter(t=>isEv(t)&&visible(t)&&once(t)&&inW(t.date)&&t.ekind==='examen'),
+    rec:mine.filter(t=>isEv(t)&&visible(t)&&!once(t)&&days.some(d=>occurs(t,d))),
+    days
+  };
+}
+const CW_LABELS=[['study','Studieblokken'],['dayplan','Vak van de dag'],['tasks','Taken → terug naar "Nog in te plannen"'],['events','Losse lessen & activiteiten'],['exams','Examens'],['rec','Herhalende activiteiten (alleen deze week overslaan)']];
+function openClear(st){S.cw={start:st,sel:{study:true,dayplan:true,tasks:false,events:false,exams:false,rec:false}};openSheet('clear');renderClear()}
+function renderClear(){
+  const c=weekContents(S.cw.start),s=S.cw.sel,el=$sheet();
+  const n=CW_LABELS.reduce((a,[k])=>a+(s[k]?c[k].length:0),0);
+  const shared=Object.values(S.tasks).some(t=>t._loc&&t._loc!=='me'&&((t.date>=S.cw.start&&t.date<=addDays(S.cw.start,6))));
+  el.innerHTML=`<div class="sheettag">Week leegmaken</div><div class="tin" style="border:0;padding-bottom:2px">${esc(weekLabel(S.cw.start))}</div>
+   <p class="hint" style="margin-top:0">Kies wat je uit deze week wilt halen.</p>
+   <div class="cwlist">${CW_LABELS.map(([k,l])=>`<button class="cwrow ${s[k]&&c[k].length?'on':''}" data-act="cwsel" data-v="${k}" ${c[k].length?'':'disabled'}><span class="cwbox">${s[k]&&c[k].length?'✓':''}</span><span class="cwl">${l}</span><span class="cnt">${c[k].length}</span></button>`).join('')}</div>
+   ${shared?'<p class="hint">Activiteiten en taken in gedeelde agenda\'s blijven staan, zodat je niets weghaalt bij anderen.</p>':''}
+   <p class="hint">Je kunt dit daarna nog ongedaan maken.</p>
+   <div class="sheetfoot"><button class="danger" style="color:var(--muted)" data-act="sheetclose">Annuleren</button><button class="btn ${S.delArm?'warnbtn':''}" data-act="cwgo" ${n?'':'disabled'}>${n?(S.delArm?'Zeker? Tik nog eens':`Leegmaken (${n})`):'Niets geselecteerd'}</button></div>`;
+}
+function doClear(){
+  const c=weekContents(S.cw.start),s=S.cw.sel,backup=[];let n=0;
+  ['study','dayplan','events','exams'].forEach(k=>{if(s[k])c[k].forEach(t=>{backup.push({...t});del(t.id);n++})});
+  if(s.tasks)c.tasks.forEach(t=>{backup.push({...t});upd(t.id,{date:null});n++});
+  if(s.rec)c.rec.forEach(t=>{backup.push({...t});const occ=c.days.filter(d=>occurs(t,d));put({...t,skip:[...new Set([...(t.skip||[]),...occ])]});n++});
+  S.undo=backup;closeEdit();render();snack(`Week leeggemaakt (${n} ${n===1?'item':'items'})`);
+}
+let snTo;
+function snack(m){const el=document.getElementById('snack');el.querySelector('span').textContent=m;el.hidden=false;clearTimeout(snTo);snTo=setTimeout(()=>{el.hidden=true;S.undo=null},10000)}
+
 // ---- nieuwe taak vanuit de planning ----
 function openTnew(d){S.tn={date:d,dl:false};S.editId=null;openSheet('tnew');renderTnew();setTimeout(()=>{const x=document.getElementById('tn-title');x&&x.focus()},60)}
 function renderTnew(){const t=S.tn,el=$sheet(),v=(document.getElementById('tn-title')||{}).value||'';
@@ -1107,6 +1160,10 @@ async function studyClick(act,b,e){
     case 'xpt':{const f=document.getElementById('xp-from'),t2=document.getElementById('xp-to');S.xp.from=f.value;S.xp.to=t2.value;S.xp[v]=!S.xp[v];renderExport();return true}
     case 'xpn':{const f=document.getElementById('xp-from');S.xp.from=f.value;S.xp.to=addDays(S.xp.from,(+v-1)*7);renderExport();return true}
     case 'xpgo':doExport(b);return true;
+    case 'cwopen':openClear(v);return true;
+    case 'cwsel':S.cw.sel[v]=!S.cw.sel[v];S.delArm=false;renderClear();return true;
+    case 'cwgo':if(!S.delArm){S.delArm=true;renderClear()}else doClear();return true;
+    case 'undo':{const u=S.undo;if(u){u.forEach(t=>put(t));S.undo=null;toast('Hersteld')}document.getElementById('snack').hidden=true;return true}
     case 'sidetog':S.side=!S.side;lsSet('voila-side',S.side?'1':'0');render();return true;
     case 'gridnew':{const r=b.getBoundingClientRect(),hr=Math.min(23,+b.dataset.from+Math.floor((e.clientY-r.top)/HPX));openEv({type:'event',title:'',ekind:'activiteit',cal:defaultCal(),date:v,start:pad(hr)+':00',end:pad(Math.min(23,hr+1))+':'+(hr+1>23?'59':'00'),place:'',repeat:'none',until:null,skip:[]},true);return true}
     case 'tnew':openTnew(v);return true;
@@ -1159,7 +1216,7 @@ function render(){
 // ---------- bladen (sheets) ----------
 const $wrap=()=>document.getElementById('sheetwrap'),$sheet=()=>document.getElementById('sheet');
 function openSheet(kind){S.sheet=kind;S.delArm=false;$wrap().hidden=false}
-function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId)saveTitle(ti.value);S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.sheet=null;$wrap().hidden=true}
+function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId)saveTitle(ti.value);S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.cw=null;S.sheet=null;$wrap().hidden=true}
 function refreshSheet(){if(S.sheet==='task'&&S.editId)renderSheet();else if(S.sheet==='cal'&&S.editCal&&S.editCal.shared&&!S.editCal.new){const c=S.shared[S.editCal.id];if(c){S.editCal={...S.editCal,members:c.members,memberEmails:c.memberEmails,invites:c.invites,owner:c.owner}}renderCalSheet()}}
 const calPicker=(cur,act)=>`<div class="chips">${allCals().map(c=>`<button class="pick calpick ${cur===c.id?'on':''}" style="--cc:${c.color}" data-act="${act}" data-v="${c.id}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>`;
 
