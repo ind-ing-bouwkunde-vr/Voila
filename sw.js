@@ -1,7 +1,8 @@
 // Zorgt dat de app opstart, ook zonder internet.
-const CACHE = 'voila-v15';
+const CACHE = 'voila-v16';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './widget.html', './widget.webmanifest', './icons/widget-192.png', './icons/widget-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

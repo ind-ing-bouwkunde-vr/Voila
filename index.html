@@ -787,6 +787,7 @@ function vInstellingen(){
   h+=sh.map(c=>{const others=Object.entries(c.memberEmails||{}).filter(([u])=>u!==USER.uid).map(([,e])=>e);const pend=(c.invites||[]).length;
     return `<div class="card setrow" data-act="editshared" data-id="${c.id}"><i class="cdot" style="background:${c.color};width:14px;height:14px"></i><div class="grow"><b>${esc(c.name)}</b><small>${others.length?'met '+esc(others.join(', ')):'nog alleen jij'}${pend?` · ${pend} uitnodiging${pend>1?'en':''} open`:''}</small></div><button class="eye ${S.hidden.includes(c.id)?'':'on'}" data-act="calvis" data-v="${c.id}">${S.hidden.includes(c.id)?'Verborgen':'Zichtbaar'}</button></div>`}).join('');
   h+=`<button class="addrow" data-act="newshared">+ Nieuwe gedeelde agenda</button></div>`;
+  h+=`<h3>Bureaubladwidget</h3><div class="card" style="padding:14px 16px"><p class="hint" style="margin:0 0 10px">Je dag in het klein voor op je laptop: taken van vandaag, je studieblok en de eerstvolgende deadline. Open de widget in Edge en installeer hem als aparte app.</p><a class="btn ghost" href="./widget.html" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Widget openen</a></div>`;
   h+=`<h3>Account</h3><div class="card" style="padding:14px 16px"><div class="aerr" id="acct-msg"></div><div class="row"><button class="btn ghost" data-act="pwreset">Wachtwoord wijzigen</button><button class="btn" data-act="logout">Afmelden</button></div></div>`;
   return h;
 }

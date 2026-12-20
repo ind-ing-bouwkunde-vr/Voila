@@ -78,3 +78,14 @@ Rechtsboven zie je een bolletje: **groen** = gesynchroniseerd, **oranje** = offl
 | `firestore.rules` | Beveiligingsregels voor de database |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Maken het installeerbaar en offline bruikbaar |
 | `lib/xlsx-js-style.min.js` | Bibliotheek voor de Excel-export (xlsx-js-style, Apache-2.0-licentie) |
+
+## Bureaubladwidget (laptop)
+
+`widget.html` is een kleine versie van Voilà voor in een hoek van je scherm: taken van vandaag (afvinken en toevoegen), je huidige of volgende studieblok, wat nog in je agenda staat en de eerstvolgende deadline. Hij gebruikt hetzelfde account en synchroniseert met de app.
+
+1. Open **https://ind-ing-bouwkunde-vr.github.io/Voila/widget.html** in **Edge**.
+2. ⋯ → **Apps** → **Deze site installeren als app**. Hij heet *Voilà widget* en heeft een eigen oudroze icoon.
+3. Sleep het venster naar een hoek en maak het zo groot als je wilt. Edge onthoudt die plek.
+4. Automatisch opstarten: ga naar `edge://apps`, klik bij *Voilà widget* op **⋯ → Details** en zet de optie om de app te **starten bij aanmelden** aan. Lukt dat niet: druk **Windows+R**, typ `shell:startup`, en sleep de snelkoppeling *Voilà widget* uit het Startmenu in die map.
+5. Altijd bovenaan houden: klik op het punaise-icoontje in de widget.
+
