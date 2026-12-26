@@ -92,4 +92,4 @@ Rechtsboven zie je een bolletje: **groen** = gesynchroniseerd, **oranje** = offl
 
 ## Londen-app
 
-De map `londen/` is een aparte app (reisplanner), op https://ind-ing-bouwkunde-vr.github.io/Voila/londen/. Ze gebruikt hetzelfde Firebase-project en dezelfde accounts. De reis is een gedeelde agenda met `app:'londen'`, die Voilà niet toont. Bij een wijziging: `CACHE` in `londen/sw.js` ophogen.
+De reisplanner heeft een eigen repository: [Oh-my-London](https://github.com/ind-ing-bouwkunde-vr/Oh-my-London). `londen/` verwijst alleen door. Ze gebruikt hetzelfde Firebase-project en dezelfde accounts. De reis is een gedeelde agenda met `app:'londen'`, die Voilà niet toont.

@@ -1,5 +1,5 @@
 // Zorgt dat de app opstart, ook zonder internet.
-const CACHE = 'voila-v17';
+const CACHE = 'voila-v18';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './widget.html', './widget.webmanifest', './icons/widget-192.png', './icons/widget-512.png'];
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => /^(voila|mijn-planning)-/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
