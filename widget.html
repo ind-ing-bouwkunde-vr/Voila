@@ -175,7 +175,7 @@ function startListening(u){
     S.src.me=m;rebuild();S.mode=snap.metadata&&snap.metadata.fromCache?'offline':'ok';render();
   },syncErr));
   unsubs.push(F.onSnapshot(F.query(F.collection(db,'calendars'),F.where('members','array-contains',u.uid)),snap=>{
-    const now={};snap.forEach(d=>{now[d.id]={...d.data(),id:d.id}});
+    const now={};snap.forEach(d=>{if(d.data().app!=='londen')now[d.id]={...d.data(),id:d.id}});
     for(const cid in calUnsubs)if(!now[cid]){calUnsubs[cid]();delete calUnsubs[cid];delete S.src[cid]}
     for(const cid in now)if(!calUnsubs[cid])calUnsubs[cid]=F.onSnapshot(itemCol(cid),s=>{const m={};s.forEach(d=>{m[d.id]={...norm(d.data()),id:d.id,_loc:cid}});S.src[cid]=m;rebuild();render()},e=>console.warn('shared',e));
     S.shared=now;rebuild();render();

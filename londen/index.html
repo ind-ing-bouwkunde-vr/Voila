@@ -419,7 +419,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!
 
 /* ---- start ---- */
 function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
-function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
+function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
 async function start(s){
   if(s?.tab||ls('tab'))tab=s?.tab||ls('tab');if(!TITLES[tab])tab='vandaag';if(s?.drafts)Object.assign(drafts,s.drafts);
   draw();
