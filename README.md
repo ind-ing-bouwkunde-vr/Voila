@@ -89,3 +89,7 @@ Rechtsboven zie je een bolletje: **groen** = gesynchroniseerd, **oranje** = offl
 4. Automatisch opstarten: ga naar `edge://apps`, klik bij *Voilà widget* op **⋯ → Details** en zet de optie om de app te **starten bij aanmelden** aan. Lukt dat niet: druk **Windows+R**, typ `shell:startup`, en sleep de snelkoppeling *Voilà widget* uit het Startmenu in die map.
 5. Altijd bovenaan houden: klik op het punaise-icoontje in de widget.
 
+
+## Londen-app
+
+De map `londen/` is een aparte app (reisplanner), op https://ind-ing-bouwkunde-vr.github.io/Voila/londen/. Ze gebruikt hetzelfde Firebase-project met een eigen, gedeelde login. Bij een wijziging: `CACHE` in `londen/sw.js` ophogen.
