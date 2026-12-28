@@ -313,15 +313,6 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .stepedit:hover{background:var(--bg)}
 .stepedit:focus{background:var(--bg);border-color:var(--accent)}
 .step.done .stepedit:not(:focus){text-decoration:line-through;color:var(--muted)}
-.step small{color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap}
-.step small.no{color:var(--orange)}
-.chapchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:132px;overflow-y:auto}
-.chapchips button{padding:6px 11px;border-radius:99px;border:1.5px dashed color-mix(in srgb,var(--ec) 50%,var(--line));font-size:13.5px;font-weight:700;color:color-mix(in srgb,var(--ec) 60%,var(--ink));text-align:left;max-width:100%}
-.chapchips button.far{opacity:.6}
-.chapchips button.all{border-color:transparent;color:var(--muted)}
-.subj .sbar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ec) 16%,var(--bg));overflow:hidden;margin:3px 0 1px}
-.subj .sbar i{display:block;height:100%;border-radius:99px;background:var(--ec);transition:width .4s}
-.subj .schips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
 .scell.buffer:not(.empty),.sblock.buffer:not(.empty){background:color-mix(in srgb,var(--ec) 5%,var(--card));border:1.5px dashed color-mix(in srgb,var(--ec) 55%,transparent);border-left:3px solid var(--ec)}
 .leftb{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:11px 12px 11px 16px;border-radius:14px;background:var(--orange-soft);color:var(--orange);font-weight:800;font-size:14.5px;text-align:left}
 .leftb span{flex:1;min-width:0}
@@ -866,66 +857,17 @@ function withSteps(s,steps){const was=allDone(stepsOf(s)),now=allDone(steps),don
 const stepCount=s=>stepsOf(s).length?`<em class="scount">${stepsOf(s).filter(x=>x.done).length}/${stepsOf(s).length}</em>`:'';
 const stepsHtml=s=>stepsOf(s).length?`<div class="ssteps">${stepsOf(s).map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="sstep" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
 const stepsText=s=>stepsOf(s).map(x=>`${x.done?'☑':'☐'} ${x.t}`);
-// ---------- hoofdstukken per vak ----------
-// vak.chapters = [{id,t,done?}]. Een deeltaak hoort bij een hoofdstuk via ch (of dezelfde naam); rep = herhaling, telt niet mee.
-// Het laatst geplande blok beslist: daar afgevinkt = hoofdstuk klaar.
 const normT=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
-const chapsOf=sub=>sub.chapters||[];
 const isUp=s=>s.date>today()||(s.date===today()&&(s.end||'99')>nowHM());
-function chapLinks(extra){ // extra = vak dat nu open staat, met nog niet bewaarde hoofdstukken
-  const names={},m=new Map();[...S.study.subjects,...(extra?[extra]:[])].forEach(sub=>chapsOf(sub).forEach(c=>names[sub.id+'|'+normT(c.t)]=c.id));
-  studyAll().sort((a,b)=>(a.date+a.start)<(b.date+b.start)?-1:1).forEach(s=>stepsOf(s).forEach((x,i)=>{if(x.rep)return;const c=x.ch||names[s.subject+'|'+normT(x.t)];if(c){if(!m.has(c))m.set(c,[]);m.get(c).push({s,x,i})}}));
-  return m;
-}
-function chapState(c,L){
-  const l=L.get(c.id)||[],last=l[l.length-1];
-  if(!c._un&&(c.done||(last&&last.x.done)))return {k:'done',last};
-  if(last&&!last.x.done&&!last.s.done&&isUp(last.s))return {k:'plan',last};
-  return {k:'open',last};
-}
-// haal ik het? plaats in de komende blokken tegenover de hoofdstukken die nog nergens staan
-function chapStat(sub,L){
-  const cs=chapsOf(sub);if(!cs.length)return null;
-  const td=today(),ex=examOf(sub),zs=cs.map(c=>chapState(c,L)),st=zs.map(z=>z.k),per=sub.per||1;
-  const bl=studyAll().filter(s=>s.subject===sub.id&&!s.done&&isUp(s)&&(!ex||s.date<ex));
-  const buf=bl.filter(s=>s.buffer).length;
-  // buffers tellen enkel als plaats voor wat eerder niet afgeraakt is
-  const inBuf=Math.min(zs.filter(z=>z.k==='open'&&z.last).length,bl.filter(s=>s.buffer).reduce((a,s)=>a+Math.max(0,Math.max(1,per)-stepsOf(s).filter(x=>!x.done).length),0));
-  const room=bl.filter(s=>!s.buffer).reduce((a,s)=>a+Math.max(0,per-stepsOf(s).filter(x=>!x.done).length),0);
-  const open=st.filter(k=>k==='open').length,done=st.filter(k=>k==='done').length;
-  return {n:cs.length,done,todo:cs.length-done,open,blocks:bl.length-buf,buf,room,ex,short:ex&&ex>td?Math.max(0,Math.ceil((open-inBuf-room)/per)):0,past:!!ex&&ex<td};
-}
 const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
-function chapChip(c){
-  if(c.past)return '';
-  if(!c.todo)return '<span class="chip">alles klaar</span>';
-  if(c.short)return `<span class="chip orange">${pl(c.short,'blok','blokken')} te weinig</span>`;
-  return c.open?`<span class="chip">${c.open} nog in te plannen</span>`:'<span class="chip">alles ingepland</span>';
-}
-function addChap(txt){ // "1-9" of "Hoofdstuk 1-9" maakt er negen
-  const cs=[...chapsOf(S.sub)];
-  String(txt).split(/\r?\n/).map(l=>l.replace(/^[-*•\s]+/,'').trim()).filter(Boolean).forEach(l=>{
-    const m=l.match(/^((?:h|hs|hst|hfst|hoofdstuk|hoofdstukken|les|deel|module|thema)\.?)?\s*(\d{1,3})\s*(?:-|–|tot|t\.?\s?e\.?\s?m\.?)\s*(\d{1,3})$/i),a=m?+m[2]:0,b=m?+m[3]:0;
-    const pre=!m?'':!m[1]||/^h/i.test(m[1])?'Hoofdstuk':m[1][0].toUpperCase()+m[1].slice(1);
-    (m&&b>a&&b-a<60?[...Array(b-a+1)].map((_,i)=>pre+' '+(a+i)):[l]).forEach(n=>{if(!cs.some(c=>normT(c.t)===normT(n)))cs.push({id:'h'+newId()+cs.length,t:n})});
-  });
-  S.sub={...S.sub,chapters:cs};
-}
-function keepChaps(blocks){ // blokken gaan weg: wat klaar was, blijft klaar
-  const ids=new Set(blocks.map(b=>b.id)),L=chapLinks();let ch=false;
-  const subs=S.study.subjects.map(sub=>sub.chapters?{...sub,chapters:sub.chapters.map(c=>{const l=L.get(c.id)||[],z=l[l.length-1];if(c.done||!z||!z.x.done||!ids.has(z.s.id))return c;ch=true;return {...c,done:true}})}:sub);
-  if(ch){S.study.subjects=subs;saveStudy()}
-}
 
 // ---------- niet afgeraakt: doorschuiven ----------
-function leftovers(){
-  const td=today(),from=addDays(td,-14),L=chapLinks(),own=new Map();
-  S.study.subjects.forEach(sub=>chapsOf(sub).forEach(c=>(L.get(c.id)||[]).forEach((l,k,a)=>own.set(l.s.id+'|'+l.i,{c,last:k===a.length-1}))));
-  const out=[];
-  studyAll().filter(s=>s.date>=from&&!isUp(s)).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?-1:1).forEach(s=>{
-    const ex=examOf(subjById(s.subject));if(ex&&ex<=td)return;
-    stepsOf(s).forEach((x,i)=>{if(x.done||x.skip)return;const o=own.get(s.id+'|'+i);if(o&&(!o.last||chapState(o.c,L).k==='done'))return;out.push({id:s.id,i,t:x.t,subject:s.subject,date:s.date})});
-  });
+function leftovers(){ // open deeltaken uit voorbije blokken; staat dezelfde taak later opnieuw gepland, dan telt enkel die
+  const td=today(),from=addDays(td,-14),later=new Set(),out=[];
+  studyAll().filter(s=>s.date>=from).sort((a,b)=>(a.date+a.start)>(b.date+b.start)?-1:1).forEach(s=>{
+    const ex=examOf(subjById(s.subject)),old=!isUp(s)&&!(ex&&ex<=td),l=[];
+    stepsOf(s).forEach((x,i)=>{const k=s.subject+'|'+normT(x.t);if(old&&!x.done&&!x.skip&&!later.has(k))l.push({id:s.id,i,t:x.t,subject:s.subject,date:s.date});later.add(k)});
+    out.unshift(...l)});
   return out;
 }
 function leftBanner(){const n=leftovers().length;return n?`<button class="leftb" data-act="left"><span>${pl(n,'deeltaak','deeltaken')} niet afgeraakt</span><em>Herplannen</em></button>`:''}
@@ -961,7 +903,7 @@ function moveLeft(){
     keep(src);keep(dst);
     put({...src,...withSteps(src,stepsOf(src).filter((_,q)=>q!==i))});put({...dst,...withSteps(dst,[...stepsOf(dst),st])});mv++});
   const u=Object.values(back);closeEdit();render();
-  if(u.length){S.undo=u;S.undoDel=born;S.undoSub=null;snack(mv?`${pl(mv,'deeltaak','deeltaken')} verplaatst`:'Aangepast')}
+  if(u.length){S.undo=u;S.undoDel=born;snack(mv?`${pl(mv,'deeltaak','deeltaken')} verplaatst`:'Aangepast')}
 }
 function studyRowHtml(d,{b,s},compact){
   const now=d===today()&&b.start<=nowHM()&&nowHM()<b.end;
@@ -1043,7 +985,6 @@ function studyWeekTable(start){
   return h+`</div></div></section>`;
 }
 function sideHtml(){
-  const L=chapLinks();
   const td=today(),thisMon=monday(td),wk=studyAll().filter(s=>s.date>=thisMon&&s.date<=addDays(thisMon,6));
   const inbox=all().filter(t=>!t.date&&!t.done).sort(sortT);
   let h=`<button class="sidetog" data-act="sidetog" title="${S.side?'Menu inklappen':'Menu openen'}">${S.side?'‹ Inklappen':'›'}</button>`;
@@ -1053,10 +994,8 @@ function sideHtml(){
   h+=`<div class="sideadd"><input id="side-add" data-add-date="" placeholder="+ taak zonder dag" autocomplete="off" enterkeyhint="done"></div></div>`;
   h+=`<div class="sidesec"><div class="sidet">Vakken <span class="cnt">${S.study.subjects.length}</span></div>`;
   h+=S.study.subjects.map(sub=>{const ex=examOf(sub),n=ex?diff(td,ex):null;const mine=wk.filter(s=>s.subject===sub.id),dn=mine.filter(s=>s.done).length;
-    const days=subjDays(sub.id),left=days.filter(x=>x>=td&&(!ex||x<=ex)).length,c=chapStat(sub,L);
-    const exChip=ex?`<span class="chip ${n<0?'':n<=3?'red':n<=10?'orange':''}">${n<0?'examen voorbij':n===0?'examen vandaag':n===1?'examen morgen':'examen over '+n+' d'}</span>`:'';
-    if(c)return `<button class="subj" style="--ec:${sub.color}" data-act="subedit" data-id="${sub.id}"><b>${esc(sub.name)}</b><div class="sbar"><i style="width:${Math.round(c.done/c.n*100)}%"></i></div><small>${c.done}/${pl(c.n,'hoofdstuk','hoofdstukken')}${c.past||!c.todo?'':` · nog ${pl(c.blocks,'blok','blokken')}${c.buf?` + ${c.buf} buffer`:''}`}</small><div class="schips">${exChip}${chapChip(c)}</div></button>`;
-    return `<button class="subj" style="--ec:${sub.color}" data-act="subedit" data-id="${sub.id}"><b>${esc(sub.name)}</b><span class="sdays"><strong>${days.length}</strong> dag${days.length===1?'':'en'} ingepland${days.length?` · nog ${left}`:''}</span><small>${mine.length?`${dn}/${mine.length} blokken deze week`:'deze week nog geen blokken'}</small>${exChip}<small style="color:var(--accent)">+ hoofdstukken toevoegen</small></button>`}).join('');
+    const days=subjDays(sub.id),left=days.filter(x=>x>=td&&(!ex||x<=ex)).length;
+    return `<button class="subj" style="--ec:${sub.color}" data-act="subedit" data-id="${sub.id}"><b>${esc(sub.name)}</b><span class="sdays"><strong>${days.length}</strong> dag${days.length===1?'':'en'} ingepland${days.length?` · nog ${left}`:''}</span><small>${mine.length?`${dn}/${mine.length} blokken deze week`:'deze week nog geen blokken'}</small>${ex?`<span class="chip ${n<=3?'red':n<=10?'orange':''}">${n<0?'examen voorbij':n===0?'examen vandaag':n===1?'examen morgen':'examen over '+n+' d'}</span>`:''}</button>`}).join('');
   h+=`<button class="subj add" data-act="subnew">+ Vak toevoegen</button><button class="mini" data-act="blocksedit" style="margin-top:6px;width:100%">Uren van studieblokken</button></div>`;
   return h;
 }
@@ -1209,15 +1148,14 @@ function renderClear(){
    <div class="sheetfoot"><button class="danger" style="color:var(--muted)" data-act="sheetclose">Annuleren</button><button class="btn ${S.delArm?'warnbtn':''}" data-act="cwgo" ${n?'':'disabled'}>${n?(S.delArm?'Zeker? Tik nog eens':`Leegmaken (${n})`):'Niets geselecteerd'}</button></div>`;
 }
 function doClear(){
-  const c=weekContents(S.cw.start),s=S.cw.sel,backup=[],subs0=S.study.subjects;let n=0;
-  if(s.study)keepChaps(c.study);
+  const c=weekContents(S.cw.start),s=S.cw.sel,backup=[];let n=0;
   ['study','dayplan','events','exams'].forEach(k=>{if(s[k])c[k].forEach(t=>{backup.push({...t});del(t.id);n++})});
   if(s.tasks)c.tasks.forEach(t=>{backup.push({...t});upd(t.id,{date:null});n++});
   if(s.rec)c.rec.forEach(t=>{backup.push({...t});const occ=c.days.filter(d=>occurs(t,d));put({...t,skip:[...new Set([...(t.skip||[]),...occ])]});n++});
-  S.undo=backup;S.undoDel=null;S.undoSub=subs0;closeEdit();render();snack(`Week leeggemaakt (${n} ${n===1?'item':'items'})`);
+  S.undo=backup;S.undoDel=null;closeEdit();render();snack(`Week leeggemaakt (${n} ${n===1?'item':'items'})`);
 }
 let snTo;
-function snack(m){const el=document.getElementById('snack');el.querySelector('span').textContent=m;el.hidden=false;clearTimeout(snTo);snTo=setTimeout(()=>{el.hidden=true;S.undo=S.undoDel=S.undoSub=null},10000)}
+function snack(m){const el=document.getElementById('snack');el.querySelector('span').textContent=m;el.hidden=false;clearTimeout(snTo);snTo=setTimeout(()=>{el.hidden=true;S.undo=S.undoDel=null},10000)}
 
 // ---- nieuwe taak vanuit de planning ----
 function openTnew(d){S.tn={date:d,dl:false};S.editId=null;openSheet('tnew');renderTnew();setTimeout(()=>{const x=document.getElementById('tn-title');x&&x.focus()},60)}
@@ -1243,22 +1181,14 @@ function renderSdaySheet(){
 function subjDays(id){const s=new Set();Object.values(S.tasks).forEach(t=>{if(t.type==='studyday'&&(t.subjects||[]).includes(id))s.add(t.date);else if(t.type==='study'&&t.subject===id)s.add(t.date)});return [...s].sort()}
 function saveSday(){const s=S.sd;if(s.subjects.length)put({id:sdId(s.date),type:'studyday',date:s.date,subjects:s.subjects,cal:'school'});else if(dayPlan(s.date))del(sdId(s.date))}
 // ---- bladen voor studie ----
-function openStudy(s,isNew){S.ss=s;S.ssPend='';S.ssAll=false;S.ssNew=isNew;S.editId=null;openSheet('study');renderStudySheet()}
+function openStudy(s,isNew){S.ss=s;S.ssPend='';S.ssNew=isNew;S.editId=null;openSheet('study');renderStudySheet()}
 function readSS(){const g=id=>{const x=document.getElementById(id);return x?x.value:''};S.ssPend=g('ss-step');return {...S.ss,...(S.ss.steps?{steps:readSteps(S.ss.steps)}:{}),what:g('ss-what').trim(),date:g('ss-date'),start:g('ss-start'),end:g('ss-end')}}
 // aangepaste tekst van deeltaken uit het open blad lezen; leeggemaakt = oude tekst blijft (verwijderen kan met ×)
 function readSteps(st){const v={};$sheet().querySelectorAll('.stepedit').forEach(x=>v[x.dataset.i]=x.value.trim());return st.map((x,i)=>v[i]&&v[i]!==x.t?{...x,t:v[i]}:x)}
 function saveSteps(){const t=S.tasks[S.editId];if(!t||!t.steps)return;const st=readSteps(t.steps);if(st.some((x,i)=>x!==t.steps[i]))upd(t.id,{steps:st})}
-function chapStep(c){return {t:c.t,done:false,ch:c.id,...(chapState(c,chapLinks()).k==='done'?{rep:true}:{})}}
-function chapPick(s){ // hoofdstukken van dit vak om aan te tikken; standaard enkel wat nog nergens staat
-  const sub=S.study.subjects.find(x=>x.id===s.subject);if(!sub)return '';
-  if(!chapsOf(sub).length)return `<div class="chapchips" style="--ec:${sub.color}"><button class="all" data-act="subchap">+ Hoofdstukkenlijst voor dit vak maken</button></div>`;
-  const L=chapLinks(),inb=c=>stepsOf(s).some(x=>x.ch===c.id||normT(x.t)===normT(c.t)),l=chapsOf(sub).filter(c=>!inb(c)).map(c=>({c,z:chapState(c,L)})),vis=l.filter(x=>S.ssAll||x.z.k==='open'),rest=l.length-vis.length;
-  if(!l.length)return '';
-  return `<div class="chapchips" style="--ec:${sub.color}">${vis.map(({c,z})=>`<button class="${z.k==='open'?'':'far'}" data-act="sschap" data-v="${c.id}">+ ${esc(c.t)}${z.k==='done'?' · herhalen':z.k==='plan'?' · '+esc(fmt(z.last.s.date,{weekday:'short',day:'numeric'})):''}</button>`).join('')}${rest?`<button class="all" data-act="sschapall">${vis.length?'':'Alles is ingepland. '}Toon ook ${rest} ingeplande of klare</button>`:''}</div>`;
-}
 function addSStep(){ // zet wat in het invulveld staat bij de taken van het blok
-  S.ss=readSS();const v=S.ssPend.trim(),c=v&&chapsOf(subjById(S.ss.subject)).find(x=>normT(x.t)===normT(v));S.ssPend='';
-  if(v)S.ss={...S.ss,...withSteps(S.ss,[...stepsOf(S.ss),c?chapStep(c):{t:v,done:false}])};
+  S.ss=readSS();const v=S.ssPend.trim();S.ssPend='';
+  if(v)S.ss={...S.ss,...withSteps(S.ss,[...stepsOf(S.ss),{t:v,done:false}])};
   return !!v;
 }
 function renderStudySheet(){
@@ -1266,31 +1196,20 @@ function renderStudySheet(){
   el.innerHTML=`<div class="sheettag">Studieblok</div>
    <label style="margin-top:6px">Vak</label><div class="chips">${S.study.subjects.map(sub=>`<button class="pick calpick ${s.subject===sub.id?'on':''}" style="--cc:${sub.color}" data-act="sssub" data-v="${sub.id}"><i style="background:${sub.color}"></i>${esc(sub.name)}</button>`).join('')}<button class="pick" data-act="subnew" data-v="from">+ nieuw vak</button></div>
    <label>Taken in dit blok</label><div>${stepsOf(s).map((x,i)=>`<div class="step ${x.done?'done':''}"><button class="check" data-act="ssstep" data-i="${i}" aria-label="Afvinken">${x.done?'✓':''}</button><input class="stepedit" data-i="${i}" value="${esc(x.t)}" aria-label="Taak aanpassen" enterkeyhint="done" autocomplete="off"><button class="x" data-act="ssstepdel" data-i="${i}" aria-label="Verwijder taak">×</button></div>`).join('')}
-   <div class="addstep"><input class="stepadd" id="ss-step" value="${esc(S.ssPend||'')}" placeholder="${stepsOf(s).length?'+ nog een taak':'bv. Hoofdstuk 5'}" enterkeyhint="done" autocomplete="off"><button class="mini" data-act="ssstepadd">Toevoegen</button></div>${chapPick(s)}</div>
+   <div class="addstep"><input class="stepadd" id="ss-step" value="${esc(S.ssPend||'')}" placeholder="${stepsOf(s).length?'+ nog een taak':'bv. Hoofdstuk 5'}" enterkeyhint="done" autocomplete="off"><button class="mini" data-act="ssstepadd">Toevoegen</button></div></div>
    <label>Soort blok</label><div class="chips"><button class="pick ${s.buffer?'':'on'}" data-act="ssbuf" data-v="0">Gewoon</button><button class="pick ${s.buffer?'on':''}" data-act="ssbuf" data-v="1">Buffer</button></div>${s.buffer?'<p class="hint">Laat dit blok leeg. Raakt er iets van dit vak niet af, dan stelt Voilà dit blok als eerste voor.</p>':''}
    <label>Titel van het blok (optioneel)</label><input class="stepadd" id="ss-what" value="${esc(s.what||'')}" placeholder="Leeg laten = naam van het vak" autocomplete="off">
    <label>Wanneer</label><div class="chips"><input type="date" id="ss-date" value="${s.date}"><input type="time" id="ss-start" value="${s.start}"><span style="color:var(--muted)">tot</span><input type="time" id="ss-end" value="${s.end}"></div>
    ${S.ssNew?'':`<label>${stepsOf(s).length?'Hele blok gedaan?':'Gedaan?'}</label><div class="chips"><button class="pick ${s.done?'on':''}" data-act="ssdonet">${s.done?'✓ Ja, gedaan':'Nog niet'}</button></div>`}
    <div class="sheetfoot">${S.ssNew?'<button class="danger" style="color:var(--muted)" data-act="sheetclose">Annuleren</button>':`<button class="danger" data-act="ssdel">${S.delArm?'Zeker? Tik nog eens':'Verwijderen'}</button>`}<button class="btn" data-act="sssave">Opslaan</button></div>`;
 }
-function openSubj(sub,isNew,back){S.sub={...sub};S.subPend='';S.subNew=isNew;S.subBack=back||null;openSheet('subj');renderSubjSheet();if(isNew)setTimeout(()=>{const x=document.getElementById('sub-name');x&&x.focus()},60)}
-function syncSub(){const n=document.getElementById('sub-name'),e=document.getElementById('sub-exam');if(n)S.sub.name=n.value;if(e)S.sub.examDate=e.value||null;const c=document.getElementById('sub-ch');if(c){S.subPend=c.value;if(S.sub.chapters)S.sub.chapters=readSteps(S.sub.chapters)}}
-function chapLine(c){
-  const a=c.open?`Nog ${pl(c.open,'hoofdstuk','hoofdstukken')} niet ingepland.`:'Alles is ingepland.';
-  if(!c.ex)return a+' Vul je examendatum in om te zien of je genoeg blokken hebt.';
-  if(!c.open)return a;
-  if(c.short)return `${a} Plan nog <b>${pl(c.short,'blok','blokken')}</b> bij voor je examen.`;
-  return a+(c.ex>today()?' Daar is nog plaats voor in je blokken.':'');
-}
+function openSubj(sub,isNew,back){S.sub={...sub};S.subNew=isNew;S.subBack=back||null;openSheet('subj');renderSubjSheet();if(isNew)setTimeout(()=>{const x=document.getElementById('sub-name');x&&x.focus()},60)}
+function syncSub(){const n=document.getElementById('sub-name'),e=document.getElementById('sub-exam');if(n)S.sub.name=n.value;if(e)S.sub.examDate=e.value||null}
 function renderSubjSheet(){
-  const s=S.sub,el=$sheet(),cs=chapsOf(s),L=chapLinks(s),c=chapStat(s,L),auto=!s.examDate&&s.name?examOf({...s,examDate:null}):null;
+  const s=S.sub,el=$sheet(),auto=!s.examDate&&s.name?examOf({...s,examDate:null}):null;
   el.innerHTML=`<div class="sheettag">Vak</div><input class="tin" id="sub-name" placeholder="bv. Topografie II" value="${esc(s.name||'')}" autocomplete="off">
    <label>Kleur</label><div class="swatches">${CAT_COLORS.map(x=>`<button class="sw ${s.color===x?'on':''}" style="background:${x}" data-act="subcolor" data-v="${x}" aria-label="Kleur"></button>`).join('')}</div>
    <label>Examendatum (optioneel)</label><div class="chips"><input type="date" id="sub-exam" value="${s.examDate||''}">${auto?`<span class="hint" style="margin:0">Gevonden in je agenda: ${esc(shortDate(auto))}</span>`:''}</div>
-   <label>Hoofdstukken${c?` · ${c.done} van ${c.n} klaar`:''}</label>${c&&c.todo&&!c.past?`<p class="hint" style="margin:-4px 0 8px">${chapLine(c)}</p>`:''}
-   <div>${cs.map((x,i)=>{const z=chapState(x,L);return `<div class="step ${z.k==='done'?'done':''}"><button class="check" data-act="subchtog" data-i="${i}" aria-label="Hoofdstuk klaar">${z.k==='done'?'✓':''}</button><input class="stepedit" data-i="${i}" value="${esc(x.t)}" aria-label="Hoofdstuk aanpassen" enterkeyhint="done" autocomplete="off">${z.k==='plan'?`<small>${esc(fmt(z.last.s.date,{weekday:'short',day:'numeric',month:'numeric'}))}</small>`:z.k==='open'?'<small class="no">niet ingepland</small>':''}<button class="x" data-act="subchdel" data-i="${i}" aria-label="Verwijder hoofdstuk">×</button></div>`}).join('')}
-   <div class="addstep"><input class="stepadd" id="sub-ch" value="${esc(S.subPend||'')}" placeholder="${cs.length?'+ nog een hoofdstuk':'bv. 1-9 voor negen hoofdstukken'}" enterkeyhint="done" autocomplete="off"><button class="mini" data-act="subchadd">Toevoegen</button></div></div>
-   ${cs.length?`<label>Hoeveel haal je in één blok?</label><div class="chips">${[[.5,'Een half'],[1,'1 hoofdstuk'],[2,'2'],[3,'3']].map(([k,l])=>`<button class="pick ${(s.per||1)===k?'on':''}" data-act="subper" data-v="${k}">${l}</button>`).join('')}</div>`:''}
    <div class="sheetfoot">${S.subNew?'<button class="danger" style="color:var(--muted)" data-act="sheetclose">Annuleren</button>':`<button class="danger" data-act="subdel">${S.delArm?'Zeker? Tik nog eens':'Verwijderen'}</button>`}<button class="btn" data-act="subsave">${S.subNew?'Toevoegen':'Opslaan'}</button></div>
    ${!S.subNew&&S.delArm?'<p class="hint">Geplande blokken van dit vak blijven staan als "Studeren".</p>':''}`;
 }
@@ -1325,39 +1244,23 @@ async function studyClick(act,b,e){
     case 'sedit':{const t=S.tasks[id];if(t)openStudy({...t},false);return true}
     case 'sdone':{const t=S.tasks[id];if(!t)return true;const nd=!t.done;upd(id,{done:nd,doneAt:nd?Date.now():null});if(nd){const r=e.target.getBoundingClientRect();celebrate(r.left+r.width/2,r.top+r.height/2)}return true}
     case 'sstep':{const t=S.tasks[id];if(!t)return true;const i=+b.dataset.i,st=stepsOf(t).map((x,k)=>k===i?{...x,done:!x.done}:x);if(!st[i])return true;
-      if(!st[i].done&&!st[i].rep)S.study.subjects.forEach(sub=>chapsOf(sub).forEach(c=>{if(c.done&&(c.id===st[i].ch||(sub.id===t.subject&&normT(c.t)===normT(st[i].t)))){S.study.subjects=S.study.subjects.map(y=>y.id===sub.id?{...y,chapters:y.chapters.map(z=>z.id===c.id?{...z,done:false}:z)}:y);saveStudy()}}));
       const r=b.getBoundingClientRect();upd(id,withSteps(t,st));if(allDone(st))celebrate(r.left+20,r.top+r.height/2);else if(st[i].done)toast('Taak afgevinkt');return true}
     case 'ssstep':case 'ssstepdel':{S.ss=readSS();const i=+b.dataset.i,st=stepsOf(S.ss);S.ss={...S.ss,...(act==='ssstep'?withSteps(S.ss,st.map((x,k)=>k===i?{...x,done:!x.done}:x)):{steps:st.filter((_,k)=>k!==i)})};renderStudySheet();return true}
-    case 'sschap':{S.ss=readSS();const c=chapsOf(subjById(S.ss.subject)).find(x=>x.id===v);if(c)S.ss={...S.ss,...withSteps(S.ss,[...stepsOf(S.ss),chapStep(c)])};renderStudySheet();return true}
-    case 'sschapall':S.ss=readSS();S.ssAll=true;renderStudySheet();return true;
     case 'ssbuf':S.ss=readSS();S.ss.buffer=v==='1';renderStudySheet();return true;
-    case 'subchap':{const back={kind:'ss',obj:readSS(),isNew:S.ssNew},s=S.study.subjects.find(x=>x.id===back.obj.subject);if(s){openSubj(s,false,back);document.getElementById('sub-ch').focus()}return true}
     case 'left':openLeft();return true;
     case 'leftgo':moveLeft();return true;
-    case 'subchadd':syncSub();addChap(S.subPend);S.subPend='';renderSubjSheet();document.getElementById('sub-ch').focus();return true;
-    case 'subchdel':{syncSub();const i=+b.dataset.i;S.sub.chapters=S.sub.chapters.filter((_,k)=>k!==i);renderSubjSheet();return true}
-    case 'subchtog':{syncSub();const i=+b.dataset.i,L=chapLinks(S.sub);S.sub.chapters=S.sub.chapters.map((c,k)=>k!==i?c:chapState(c,L).k==='done'?{...c,done:false,_un:true}:{...c,done:true,_un:false});renderSubjSheet();return true}
-    case 'subper':syncSub();S.sub.per=+v;renderSubjSheet();return true;
     case 'ssstepadd':addSStep();renderStudySheet();document.getElementById('ss-step').focus();return true;
     case 'stimer':S.focusOpen=false;startTimer(Math.max(1,+v));if(pipOK())openPip();else{S.focusOpen=true;renderFocus()}toast('Timer loopt tot het einde van je blok');return true;
     case 'sssub':S.ss=readSS();S.ss.subject=v;renderStudySheet();return true;
     case 'ssdonet':S.ss=readSS();S.ss.done=!S.ss.done;renderStudySheet();return true;
     case 'sssave':{addSStep();const s=S.ss;if(!s.subject&&S.study.subjects.length){toast('Kies een vak');return true}if(!s.date||!s.start||!s.end||s.end<=s.start){toast('Controleer de uren');return true}
       S.lastSubj=s.subject;if(!s.what||s.what===s.bufTitle){s.what=s.buffer?'Buffer '+subjById(s.subject).name:'';s.bufTitle=s.buffer?s.what:undefined}put({...s,type:'study',cal:'school',id:s.id||newId(),created:s.created||Date.now()});closeEdit();toast(S.ssNew?'Ingepland':'Opgeslagen');return true}
-    case 'ssdel':if(!S.delArm){S.ss=readSS();S.delArm=true;renderStudySheet()}else{const i=S.ss.id;if(S.tasks[i])keepChaps([S.tasks[i]]);closeEdit();del(i);toast('Verwijderd')}return true;
+    case 'ssdel':if(!S.delArm){S.ss=readSS();S.delArm=true;renderStudySheet()}else{const i=S.ss.id;closeEdit();del(i);toast('Verwijderd')}return true;
     case 'subnew':{let back=null;if(v==='from'&&S.sheet==='study')back={kind:'ss',obj:readSS(),isNew:S.ssNew};else if(v==='from'&&S.sheet==='sday')back={kind:'sd',obj:{...S.sd}};openSubj({id:'',name:'',color:CAT_COLORS[S.study.subjects.length%CAT_COLORS.length],examDate:null},true,back);return true}
     case 'subedit':{const s=S.study.subjects.find(x=>x.id===id);if(s)openSubj(s,false);return true}
     case 'subcolor':syncSub();S.sub.color=v;renderSubjSheet();return true;
     case 'subsave':{syncSub();const s=S.sub,name=(s.name||'').trim();if(!name){document.getElementById('sub-name').focus();return true}
-      if((S.subPend||'').trim()){addChap(S.subPend);S.subPend=''}
-      const L=chapLinks(S.sub),oud=chapsOf(S.study.subjects.find(x=>x.id===s.id)||{}),chs=chapsOf(S.sub).map(({_un,...c})=>{
-        const l=L.get(c.id)||[],z=l[l.length-1],o=oud.find(x=>x.id===c.id);
-        // weer open gezet: ook in het blok; hernoemd: ook in de blokken
-        if(_un&&z&&z.x.done){const b=S.tasks[z.s.id];put({...b,...withSteps(b,stepsOf(b).map((x,k)=>k===z.i?{...x,done:false}:x))})}
-        if(o&&o.t!==c.t)l.forEach(({s:q,i})=>{const b=S.tasks[q.id];if(b&&stepsOf(b)[i]&&normT(stepsOf(b)[i].t)===normT(o.t))put({...b,steps:stepsOf(b).map((x,k)=>k===i?{...x,t:c.t,ch:c.id}:x)})});
-        return c});
-      const ext={name,color:s.color,examDate:s.examDate||null,...(chs.length||oud.length?{chapters:chs,per:s.per||1}:{})};
-      let sid=s.id;if(S.subNew){sid='s'+newId();S.study.subjects=[...S.study.subjects,{id:sid,...ext}]}else S.study.subjects=S.study.subjects.map(x=>x.id===s.id?{...x,...ext}:x);
+      let sid=s.id;if(S.subNew){sid='s'+newId();S.study.subjects=[...S.study.subjects,{id:sid,name,color:s.color,examDate:s.examDate||null}]}else S.study.subjects=S.study.subjects.map(x=>x.id===s.id?{...x,name,color:s.color,examDate:s.examDate||null}:x);
       saveStudy();const back=S.subBack,wasNew=S.subNew;if(back&&back.kind==='ss'){openStudy({...back.obj,subject:sid},back.isNew)}else if(back&&back.kind==='sd'){openSday(back.obj.date,[...back.obj.subjects,sid])}else{closeEdit()}render();toast(wasNew?'Vak toegevoegd':'Opgeslagen');return true}
     case 'subdel':if(!S.delArm){syncSub();S.delArm=true;renderSubjSheet()}else{S.study.subjects=S.study.subjects.filter(x=>x.id!==S.sub.id);saveStudy();closeEdit();render();toast('Vak verwijderd')}return true;
     case 'xpopen':openExport();return true;
@@ -1367,7 +1270,7 @@ async function studyClick(act,b,e){
     case 'cwopen':openClear(v);return true;
     case 'cwsel':S.cw.sel[v]=!S.cw.sel[v];S.delArm=false;renderClear();return true;
     case 'cwgo':if(!S.delArm){S.delArm=true;renderClear()}else doClear();return true;
-    case 'undo':{const u=S.undo;if(u){(S.undoDel||[]).forEach(i=>del(i));u.forEach(t=>put(t));if(S.undoSub){S.study.subjects=S.undoSub;saveStudy()}S.undo=S.undoDel=S.undoSub=null;toast('Hersteld')}document.getElementById('snack').hidden=true;return true}
+    case 'undo':{const u=S.undo;if(u){(S.undoDel||[]).forEach(i=>del(i));u.forEach(t=>put(t));S.undo=S.undoDel=null;toast('Hersteld')}document.getElementById('snack').hidden=true;return true}
     case 'sidetog':S.side=!S.side;lsSet('voila-side',S.side?'1':'0');render();return true;
     case 'gridnew':{const r=b.getBoundingClientRect(),hr=Math.min(23,+b.dataset.from+Math.floor((e.clientY-r.top)/HPX));openEv({type:'event',title:'',ekind:'activiteit',cal:defaultCal(),date:v,start:pad(hr)+':00',end:pad(Math.min(23,hr+1))+':'+(hr+1>23?'59':'00'),place:'',repeat:'none',until:null,skip:[]},true);return true}
     case 'tnew':openTnew(v);return true;
@@ -1391,7 +1294,7 @@ async function studyClick(act,b,e){
       else{const o={...S.study.over};// oude aangepaste dagen opruimen
         const cut=addDays(today(),-30);for(const k in o)if(k<cut)delete o[k];o[S.bed.date]=bl;S.study.over=o}
       saveStudy();closeEdit();render();toast('Studieblokken opgeslagen');return true}
-    case 'scopy':{const st=v,prev=addDays(st,-7);let n=0;studyAll().filter(s=>s.date>=prev&&s.date<st).forEach(s=>{const nd=addDays(s.date,7);if(!studyOn(nd).some(x=>x.start===s.start)){const {id,_loc,doneAt,...o}=s;put({...o,...(o.steps?{steps:o.steps.map(x=>({t:x.t,done:false,rep:true}))}:{}),id:newId(),date:nd,done:false,created:Date.now()});n++}});toast(n?`${n} blok${n>1?'ken':''} gekopieerd`:'Niets te kopiëren');return true}
+    case 'scopy':{const st=v,prev=addDays(st,-7);let n=0;studyAll().filter(s=>s.date>=prev&&s.date<st).forEach(s=>{const nd=addDays(s.date,7);if(!studyOn(nd).some(x=>x.start===s.start)){const {id,_loc,doneAt,...o}=s;put({...o,...(o.steps?{steps:o.steps.map(x=>({t:x.t,done:false}))}:{}),id:newId(),date:nd,done:false,created:Date.now()});n++}});toast(n?`${n} blok${n>1?'ken':''} gekopieerd`:'Niets te kopiëren');return true}
   }
   return false;
 }
@@ -1711,8 +1614,7 @@ document.addEventListener('keydown',e=>{
   else if(t.id==='e-title'){e.preventDefault();saveTitle(t.value);t.blur()}
   else if(t.id&&t.id.startsWith('ev-')){e.preventDefault();document.querySelector('[data-act="evsave"]').click()}
   else if(t.id==='cal-invite'){e.preventDefault();document.querySelector('[data-act="calinvite"]').click()}
-  else if(t.classList.contains('stepedit')){e.preventDefault();const nx=document.getElementById(S.sheet==='study'?'ss-step':S.sheet==='subj'?'sub-ch':'-');nx?nx.focus():t.blur()}
-  else if(t.id==='sub-ch'){e.preventDefault();document.querySelector(t.value.trim()?'[data-act="subchadd"]':'[data-act="subsave"]').click()}
+  else if(t.classList.contains('stepedit')){e.preventDefault();if(S.sheet==='study')document.getElementById('ss-step').focus();else t.blur()}
   else if(t.id==='ss-step'){e.preventDefault();if(t.value.trim())document.querySelector('[data-act="ssstepadd"]').click();else document.querySelector('[data-act="sssave"]').click()}
   else if(t.id==='ss-what'||t.id==='ss-start'||t.id==='ss-end'){e.preventDefault();document.querySelector('[data-act="sssave"]').click()}
   else if(t.id==='tn-title'){e.preventDefault();document.querySelector('[data-act="tnsave"]').click()}
@@ -1720,9 +1622,6 @@ document.addEventListener('keydown',e=>{
   else if(t.id==='cal-name'){e.preventDefault();document.querySelector('[data-act="calsave"]').click()}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();doAuth()}});
-document.addEventListener('paste',e=>{ // een hele lijst hoofdstukken in één keer plakken
-  if(e.target.id!=='sub-ch')return;const x=(e.clipboardData||{getData:()=>''}).getData('text');if(!/\n/.test(x.trim()))return;
-  e.preventDefault();syncSub();addChap(x);renderSubjSheet();document.getElementById('sub-ch').focus()});
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.lf!==undefined&&S.lf){S.lf.sel[t.dataset.lf]=t.value;const n=Object.values(S.lf.sel).filter(Boolean).length;document.querySelector('[data-act="leftgo"]').disabled=!n;return}
