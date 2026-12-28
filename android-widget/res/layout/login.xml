@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="24dp" android:orientation="vertical">
+    <LinearLayout android:layout_width="380dp" android:layout_height="wrap_content" android:orientation="vertical">
+      <TextView android:id="@+id/titel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Voilà widget" android:textColor="@color/roze" android:textSize="34sp"/>
+      <TextView android:id="@+id/uitleg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="18dp" android:textColor="@color/inkt" android:textSize="16sp" android:lineSpacingMultiplier="1.15"/>
+      <LinearLayout android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/mail" android:text="E-mailadres" android:textColor="@color/donker" android:textSize="14sp"/>
+        <EditText android:id="@id/mail" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="4dp" android:layout_marginBottom="14dp" android:background="@drawable/veld" android:paddingStart="16dp" android:paddingEnd="16dp" android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:imeOptions="actionNext" android:textColor="@color/inkt" android:textSize="16sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/wacht" android:text="Wachtwoord" android:textColor="@color/donker" android:textSize="14sp"/>
+        <EditText android:id="@id/wacht" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="4dp" android:background="@drawable/veld" android:paddingStart="16dp" android:paddingEnd="16dp" android:inputType="textPassword" android:autofillHints="password" android:imeOptions="actionDone" android:textColor="@color/inkt" android:textSize="16sp"/>
+      </LinearLayout>
+      <TextView android:id="@+id/fout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="#A33148" android:textSize="15sp" android:accessibilityLiveRegion="polite"/>
+      <Button android:id="@+id/hoofd" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="@drawable/knop" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="16sp"/>
+      <Button android:id="@+id/tweede" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp" android:background="@drawable/knop_licht" android:stateListAnimator="@null" android:textAllCaps="false" android:textColor="@color/roze" android:textSize="16sp" android:text="Uitloggen" android:visibility="gone"/>
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

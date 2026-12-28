@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Voilà widget</string>
+  <string name="widget_naam">Voilà vandaag</string>
+  <string name="widget_uitleg">Je agenda, taken en eerstvolgende deadline uit Voilà</string>
+  <color name="roze">#9C3B58</color>
+  <color name="donker">#5E2436</color>
+  <color name="inkt">#3A1F29</color>
+  <color name="zacht">#876570</color>
+  <style name="Thema" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">@color/roze</item>
+    <item name="android:colorPrimary">@color/roze</item>
+    <item name="android:windowBackground">@color/achter</item>
+    <item name="android:statusBarColor">@color/achter</item>
+    <item name="android:navigationBarColor">@color/achter</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+  <color name="achter">#FBF0EE</color>
+</resources>
