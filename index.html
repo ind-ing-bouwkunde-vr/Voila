@@ -309,6 +309,10 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .cit>.scell.hassteps .sbody{height:100%}
 .cit>.scell.hassteps>.check{width:16px;height:16px;font-size:10px}
 .cit:not(.short)>.scell.hassteps .ssteps{margin-left:-22px}
+.stepedit{flex:1;min-width:0;border:1.5px solid transparent;border-radius:9px;background:none;padding:6px 8px;margin-left:-6px;font:inherit;color:inherit;outline:none}
+.stepedit:hover{background:var(--bg)}
+.stepedit:focus{background:var(--bg);border-color:var(--accent)}
+.step.done .stepedit:not(:focus){text-decoration:line-through;color:var(--muted)}
 .addstep{display:flex;gap:8px;align-items:center}
 .addstep .stepadd{flex:1;min-width:0}
 .sblock.now{box-shadow:0 0 0 2px var(--accent)}
@@ -1122,7 +1126,10 @@ function subjDays(id){const s=new Set();Object.values(S.tasks).forEach(t=>{if(t.
 function saveSday(){const s=S.sd;if(s.subjects.length)put({id:sdId(s.date),type:'studyday',date:s.date,subjects:s.subjects,cal:'school'});else if(dayPlan(s.date))del(sdId(s.date))}
 // ---- bladen voor studie ----
 function openStudy(s,isNew){S.ss=s;S.ssPend='';S.ssNew=isNew;S.editId=null;openSheet('study');renderStudySheet()}
-function readSS(){const g=id=>{const x=document.getElementById(id);return x?x.value:''};S.ssPend=g('ss-step');return {...S.ss,what:g('ss-what').trim(),date:g('ss-date'),start:g('ss-start'),end:g('ss-end')}}
+function readSS(){const g=id=>{const x=document.getElementById(id);return x?x.value:''};S.ssPend=g('ss-step');return {...S.ss,...(S.ss.steps?{steps:readSteps(S.ss.steps)}:{}),what:g('ss-what').trim(),date:g('ss-date'),start:g('ss-start'),end:g('ss-end')}}
+// aangepaste tekst van deeltaken uit het open blad lezen; leeggemaakt = oude tekst blijft (verwijderen kan met ×)
+function readSteps(st){const v={};$sheet().querySelectorAll('.stepedit').forEach(x=>v[x.dataset.i]=x.value.trim());return st.map((x,i)=>v[i]&&v[i]!==x.t?{...x,t:v[i]}:x)}
+function saveSteps(){const t=S.tasks[S.editId];if(!t||!t.steps)return;const st=readSteps(t.steps);if(st.some((x,i)=>x!==t.steps[i]))upd(t.id,{steps:st})}
 function addSStep(){ // zet wat in het invulveld staat bij de taken van het blok
   S.ss=readSS();const v=S.ssPend.trim();S.ssPend='';
   if(v)S.ss={...S.ss,...withSteps(S.ss,[...stepsOf(S.ss),{t:v,done:false}])};
@@ -1132,7 +1139,7 @@ function renderStudySheet(){
   const s=S.ss,el=$sheet();
   el.innerHTML=`<div class="sheettag">Studieblok</div>
    <label style="margin-top:6px">Vak</label><div class="chips">${S.study.subjects.map(sub=>`<button class="pick calpick ${s.subject===sub.id?'on':''}" style="--cc:${sub.color}" data-act="sssub" data-v="${sub.id}"><i style="background:${sub.color}"></i>${esc(sub.name)}</button>`).join('')}<button class="pick" data-act="subnew" data-v="from">+ nieuw vak</button></div>
-   <label>Taken in dit blok</label><div>${stepsOf(s).map((x,i)=>`<div class="step ${x.done?'done':''}"><button class="check" data-act="ssstep" data-i="${i}" aria-label="Afvinken">${x.done?'✓':''}</button><span>${esc(x.t)}</span><button class="x" data-act="ssstepdel" data-i="${i}" aria-label="Verwijder taak">×</button></div>`).join('')}
+   <label>Taken in dit blok</label><div>${stepsOf(s).map((x,i)=>`<div class="step ${x.done?'done':''}"><button class="check" data-act="ssstep" data-i="${i}" aria-label="Afvinken">${x.done?'✓':''}</button><input class="stepedit" data-i="${i}" value="${esc(x.t)}" aria-label="Taak aanpassen" enterkeyhint="done" autocomplete="off"><button class="x" data-act="ssstepdel" data-i="${i}" aria-label="Verwijder taak">×</button></div>`).join('')}
    <div class="addstep"><input class="stepadd" id="ss-step" value="${esc(S.ssPend||'')}" placeholder="${stepsOf(s).length?'+ nog een taak':'bv. Hoofdstuk 5'}" enterkeyhint="done" autocomplete="off"><button class="mini" data-act="ssstepadd">Toevoegen</button></div></div>
    <label>Titel van het blok (optioneel)</label><input class="stepadd" id="ss-what" value="${esc(s.what||'')}" placeholder="Leeg laten = naam van het vak" autocomplete="off">
    <label>Wanneer</label><div class="chips"><input type="date" id="ss-date" value="${s.date}"><input type="time" id="ss-start" value="${s.start}"><span style="color:var(--muted)">tot</span><input type="time" id="ss-end" value="${s.end}"></div>
@@ -1256,8 +1263,12 @@ function render(){
 // ---------- bladen (sheets) ----------
 const $wrap=()=>document.getElementById('sheetwrap'),$sheet=()=>document.getElementById('sheet');
 function openSheet(kind){S.sheet=kind;S.delArm=false;$wrap().hidden=false}
-function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId)saveTitle(ti.value);S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.cw=null;S.sheet=null;$wrap().hidden=true}
-function refreshSheet(){if(S.sheet==='task'&&S.editId)renderSheet();else if(S.sheet==='cal'&&S.editCal&&S.editCal.shared&&!S.editCal.new){const c=S.shared[S.editCal.id];if(c){S.editCal={...S.editCal,members:c.members,memberEmails:c.memberEmails,invites:c.invites,owner:c.owner}}renderCalSheet()}}
+function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId){saveTitle(ti.value);saveSteps()}S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.cw=null;S.sheet=null;$wrap().hidden=true}
+let ptr=false,ptrWait=false;
+addEventListener('pointerdown',()=>{ptr=true},true);
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>{ptr=false;if(ptrWait){ptrWait=false;refreshSheet()}},50),true));
+function refreshSheet(){if(ptr){ptrWait=true;return} // een klik mag niet verloren gaan doordat het blad net hertekend wordt
+  if(S.sheet==='task'&&S.editId)renderSheet();else if(S.sheet==='cal'&&S.editCal&&S.editCal.shared&&!S.editCal.new){const c=S.shared[S.editCal.id];if(c){S.editCal={...S.editCal,members:c.members,memberEmails:c.memberEmails,invites:c.invites,owner:c.owner}}renderCalSheet()}}
 const calPicker=(cur,act)=>`<div class="chips">${allCals().map(c=>`<button class="pick calpick ${cur===c.id?'on':''}" style="--cc:${c.color}" data-act="${act}" data-v="${c.id}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>`;
 
 // taak
@@ -1277,7 +1288,7 @@ function renderSheet(){
    <label>Belangrijk?</label><div class="chips"><button class="pick ${t.important?'impon':''}" data-act="eimp">${t.important?'★ Ja, top-taak':'☆ Nee'}</button></div>
    <label>Hoe lang duurt het ongeveer?</label><div class="chips">${es.map(m=>`<button class="pick ${+t.est===m?'on':''}" data-act="est" data-v="${m}">${fmtMin(m)}</button>`).join('')}</div>
    <label>Stapjes — grote taak? Hak hem in mini-stukjes</label>
-   <div>${(t.steps||[]).map((s,i)=>`<div class="step ${s.done?'done':''}"><button class="check" data-act="step" data-id="${t.id}" data-i="${i}">${s.done?'✓':''}</button><span>${esc(s.t)}</span><button class="x" data-act="stepdel" data-i="${i}" aria-label="Verwijder stapje">×</button></div>`).join('')}
+   <div>${(t.steps||[]).map((s,i)=>`<div class="step ${s.done?'done':''}"><button class="check" data-act="step" data-id="${t.id}" data-i="${i}">${s.done?'✓':''}</button><input class="stepedit" id="e-st-${i}" data-i="${i}" value="${esc(s.t)}" aria-label="Stapje aanpassen" enterkeyhint="done" autocomplete="off"><button class="x" data-act="stepdel" data-i="${i}" aria-label="Verwijder stapje">×</button></div>`).join('')}
    <input class="stepadd" id="e-step" placeholder="+ stapje toevoegen (Enter)" enterkeyhint="done" autocomplete="off"></div>
    <div class="sheetfoot"><button class="danger" data-act="del">${S.delArm?'Zeker? Tik nog eens':'Verwijderen'}</button><button class="btn" data-act="sheetclose">Klaar</button></div>`;
   if(keep){const e=document.getElementById(keep.id);if(e){e.value=keep.v;e.focus({preventScroll:true})}}
@@ -1543,6 +1554,7 @@ document.addEventListener('keydown',e=>{
   else if(t.id==='e-title'){e.preventDefault();saveTitle(t.value);t.blur()}
   else if(t.id&&t.id.startsWith('ev-')){e.preventDefault();document.querySelector('[data-act="evsave"]').click()}
   else if(t.id==='cal-invite'){e.preventDefault();document.querySelector('[data-act="calinvite"]').click()}
+  else if(t.classList.contains('stepedit')){e.preventDefault();if(S.sheet==='study')document.getElementById('ss-step').focus();else t.blur()}
   else if(t.id==='ss-step'){e.preventDefault();if(t.value.trim())document.querySelector('[data-act="ssstepadd"]').click();else document.querySelector('[data-act="sssave"]').click()}
   else if(t.id==='ss-what'||t.id==='ss-start'||t.id==='ss-end'){e.preventDefault();document.querySelector('[data-act="sssave"]').click()}
   else if(t.id==='tn-title'){e.preventDefault();document.querySelector('[data-act="tnsave"]').click()}
@@ -1554,6 +1566,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if((t.id==='xp-from'||t.id==='xp-to')&&S.xp){S.xp[t.id==='xp-from'?'from':'to']=t.value;renderExport();return}if(!S.editId)return;
   if(t.id==='e-title')saveTitle(t.value);
+  if(t.classList.contains('stepedit'))saveSteps();
   if(t.id==='e-date'){upd(S.editId,{date:t.value||null});renderSheet()}
   if(t.id==='e-dl'){upd(S.editId,{deadline:t.value||null});renderSheet()}
 });
