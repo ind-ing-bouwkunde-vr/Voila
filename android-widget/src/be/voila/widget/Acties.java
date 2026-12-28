@@ -11,7 +11,9 @@ public class Acties extends BroadcastReceiver {
   static final String VINK = "be.voila.widget.VINK", VERVERS = "be.voila.widget.VERVERS";
   @Override public void onReceive(Context ctx, final Intent i) {
     final Context c = ctx.getApplicationContext();
-    if (VINK.equals(i.getAction())) Winkel.vink(c, i.getStringExtra("id"), i.getBooleanExtra("klaar", true));
+    int stap = i.getIntExtra("stap", -1);
+    if (VINK.equals(i.getAction()) && stap >= 0) Winkel.stap(c, i.getStringExtra("id"), stap, i.getBooleanExtra("klaar", true));
+    else if (VINK.equals(i.getAction())) Winkel.vink(c, i.getStringExtra("id"), i.getBooleanExtra("klaar", true));
     VoilaWidget.teken(c, VERVERS.equals(i.getAction()));
     final PendingResult wacht = goAsync();
     new Thread(new Runnable() { public void run() {

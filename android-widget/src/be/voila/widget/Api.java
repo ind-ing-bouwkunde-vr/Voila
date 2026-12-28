@@ -87,6 +87,15 @@ final class Api {
     }
     return JSONObject.NULL;
   }
+  static JSONObject naar(Object o) throws JSONException {
+    if (o == null || o == JSONObject.NULL) return new JSONObject().put("nullValue", JSONObject.NULL);
+    if (o instanceof Boolean) return new JSONObject().put("booleanValue", o);
+    if (o instanceof Long || o instanceof Integer) return new JSONObject().put("integerValue", o.toString());
+    if (o instanceof Number) return new JSONObject().put("doubleValue", o);
+    if (o instanceof JSONArray) { JSONArray a = (JSONArray) o, u = new JSONArray(); for (int i = 0; i < a.length(); i++) u.put(naar(a.get(i))); return new JSONObject().put("arrayValue", new JSONObject().put("values", u)); }
+    if (o instanceof JSONObject) { JSONObject m = (JSONObject) o, u = new JSONObject(); for (Iterator<String> it = m.keys(); it.hasNext();) { String k = it.next(); u.put(k, naar(m.get(k))); } return new JSONObject().put("mapValue", new JSONObject().put("fields", u)); }
+    return new JSONObject().put("stringValue", o.toString());
+  }
   static JSONObject velden(JSONObject doc) throws JSONException {
     JSONObject uit = new JSONObject(), f = doc.optJSONObject("fields");
     if (f != null) for (Iterator<String> it = f.keys(); it.hasNext();) { String k = it.next(); uit.put(k, waarde(f.getJSONObject(k))); }
@@ -112,11 +121,19 @@ final class Api {
   static String pad(String uid, String loc) { return loc.isEmpty() || loc.equals("me") ? "/users/" + uid : "/calendars/" + loc; }
 
   static void vink(Context c, String uid, String id, JSONObject x) throws Exception {
-    Object at = x.opt("doneAt");
-    JSONObject f = new JSONObject().put("done", new JSONObject().put("booleanValue", x.getBoolean("done")))
-        .put("doneAt", at == null || at == JSONObject.NULL ? new JSONObject().put("nullValue", JSONObject.NULL) : new JSONObject().put("integerValue", String.valueOf(x.getLong("doneAt"))));
-    JSONObject schrijf = new JSONObject().put("update", new JSONObject().put("name", NAAM + pad(uid, x.optString("loc")) + "/items/" + id).put("fields", f))
-        .put("updateMask", new JSONObject().put("fieldPaths", new JSONArray().put("done").put("doneAt"))).put("currentDocument", new JSONObject().put("exists", true));
+    String pad = pad(uid, x.optString("loc")) + "/items/" + id;
+    JSONObject t = new JSONObject(), voorwaarde = new JSONObject().put("exists", true); JSONArray velden = new JSONArray();
+    if (x.has("stap")) { // de lijst met deeltaken kan enkel in haar geheel weggeschreven worden: vertrek van de nieuwste versie
+      JSONObject d = new JSONObject(http("GET", DOCS + pad, token(c), null, null)); t = velden(d);
+      voorwaarde = new JSONObject().put("updateTime", d.getString("updateTime")); if (t.has("steps")) velden.put("steps");
+    }
+    Winkel.verwerk(t, x);
+    if (x.has("done")) velden.put("done").put("doneAt");
+    if (velden.length() == 0) return;
+    JSONObject f = new JSONObject();
+    for (int i = 0; i < velden.length(); i++) f.put(velden.getString(i), naar(t.opt(velden.getString(i))));
+    JSONObject schrijf = new JSONObject().put("update", new JSONObject().put("name", NAAM + pad).put("fields", f))
+        .put("updateMask", new JSONObject().put("fieldPaths", velden)).put("currentDocument", voorwaarde);
     http("POST", DOCS + ":commit", token(c), "application/json", new JSONObject().put("writes", new JSONArray().put(schrijf)).toString());
   }
   /** Haalt enkel op wat de widget nodig heeft, zodat het gratis Firebase-tegoed niet opraakt. */

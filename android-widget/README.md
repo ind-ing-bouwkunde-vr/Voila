@@ -1,6 +1,6 @@
 # Voilà widget voor Android
 
-Kleine Android-app met een widget voor het startscherm: datum, studieblok, agenda, taken van vandaag (afvinken kan in de widget) en de eerstvolgende deadline of het eerstvolgende examen. Ze leest en schrijft rechtstreeks in hetzelfde Firebase-project als Voilà, met dezelfde beveiligingsregels.
+Kleine Android-app met een widget voor het startscherm: datum, studieblok met deeltaken, agenda, taken van vandaag (afvinken kan in de widget) en de eerstvolgende deadline of het eerstvolgende examen. Ze leest en schrijft rechtstreeks in hetzelfde Firebase-project als Voilà, met dezelfde beveiligingsregels.
 
 **Installeren:** open op de tablet `https://ind-ing-bouwkunde-vr.github.io/Voila/android-widget/voila-widget.apk` (Android 12 of nieuwer).
 

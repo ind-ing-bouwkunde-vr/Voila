@@ -122,6 +122,28 @@ public class WidgetTest {
     // verwijderde taak blokkeert de wachtrij niet
     Winkel.vink(c, "t2", true); Api.http("DELETE", B + "/users/ax/items/t2", "owner", null, null); assertTrue(Sync.nu(c)); assertEquals(0, Winkel.wachtrij(c).length());
   }
+  @Test public void deeltaken() throws Exception {
+    String s1 = "/users/ax/items/s1", basis = "{'type':'study','subject':'v1','what':'','cal':'school','date':'" + D + "','start':'00:00','end':'23:59','done':false,'created':1,'steps':";
+    zet(s1, basis + "[{'t':'Hoofdstuk 5','done':false},{'t':'Hoofdstuk 6','done':false}]}");
+    login("ax"); assertTrue(Sync.nu(c)); View f = maak(361, 495); beeld(f, "stappen"); String t = teksten(f).toString();
+    assertTrue(t, t.contains("Hoofdstuk 5") && t.contains("Hoofdstuk 6") && t.contains("0 van 2 klaar"));
+    for (int h : new int[]{110, 180, 240, 300, 380, 600}) beeld(maak(361, h), "stappen" + h);
+    // offline aftikken, en intussen in Voila een deeltaak toevoegen, verplaatsen en hernoemen
+    Api.DOCS = "http://127.0.0.1:1/x"; Winkel.stap(c, "s1", 0, true); assertFalse(Sync.nu(c));
+    assertTrue(teksten(maak(361, 495)).toString().contains("1 van 2 klaar"));
+    Api.DOCS = B; zet(s1, basis + "[{'t':'Nieuw','done':false},{'t':'Hoofdstuk 5','done':false},{'t':'Hoofdstuk 6b','done':false}]}");
+    assertTrue(Sync.nu(c)); JSONObject d = doc(s1); JSONArray st = d.getJSONArray("steps");
+    assertEquals(3, st.length()); assertFalse(st.getJSONObject(0).getBoolean("done")); assertTrue(st.getJSONObject(1).getBoolean("done")); assertEquals("Hoofdstuk 6b", st.getJSONObject(2).getString("t")); assertFalse(d.getBoolean("done"));
+    assertEquals("v1", d.getString("subject")); assertEquals(0, Winkel.wachtrij(c).length());
+    // alles klaar = blok klaar, terug open = blok open
+    Winkel.stap(c, "s1", 0, true); Winkel.stap(c, "s1", 2, true); assertTrue(Sync.nu(c)); d = doc(s1); assertTrue(d.getBoolean("done")); assertTrue(d.getLong("doneAt") > 0);
+    Winkel.stap(c, "s1", 2, false); assertTrue(Sync.nu(c)); d = doc(s1); assertFalse(d.getBoolean("done")); assertTrue(d.isNull("doneAt"));
+    // hele blok afvinken laat de deeltaken staan
+    Winkel.vink(c, "s1", true); assertTrue(Sync.nu(c)); d = doc(s1); assertTrue(d.getBoolean("done")); assertFalse(d.getJSONArray("steps").getJSONObject(2).getBoolean("done"));
+    // veel deeltaken: wat open staat eerst
+    zet(s1, basis + "[{'t':'A','done':true},{'t':'B','done':false},{'t':'C','done':false},{'t':'D','done':false},{'t':'E','done':false},{'t':'F','done':false}]}");
+    assertTrue(Sync.nu(c)); f = maak(361, 495); beeld(f, "veel"); t = teksten(f).toString(); assertTrue(t, t.contains("deeltaken in Voilà") && !t.contains("[A,") && !t.contains(", A,"));
+  }
   @Test public void legeEnUitgelogdeStaat() throws Exception {
     beeld(maak(361, 495), "uit"); assertTrue(teksten(maak(361, 495)).toString().contains("inloggen") || teksten(maak(361, 495)).toString().contains("in te loggen"));
     login("nieuw"); assertTrue(Sync.nu(c)); View f = maak(361, 495); beeld(f, "leeg"); assertTrue(teksten(f).contains("Nog niets gepland vandaag."));

@@ -88,7 +88,17 @@ public class VoilaWidget extends AppWidgetProvider {
     if (studie || agenda) {
       w.setViewVisibility(R.id.boven, View.VISIBLE);
       vrij -= 20;
-      if (studie) { w.addView(R.id.boven, studie(c, p.studie)); vrij -= Math.max(46, 40 * fs); }
+      if (studie) { w.addView(R.id.boven, studie(c, p.studie)); vrij -= Math.max(46, 40 * fs);
+        // deeltaken, met plaats over voor minstens een taak en een activiteit
+        List<Planning.Rij> st = p.studie.stappen; float hStap = Math.max(34, 20 * fs), ruimte = vrij - minTaken - (p.events.isEmpty() ? 0 : hKop + hEv + hTekst);
+        int n = ruimte < hStap + (st.size() > 1 ? hTekst : 0) ? 0 : passen(st.size(), ruimte, hStap, hTekst);
+        if (n > 0 && n < st.size()) { // niet alles past: wat nog open staat eerst
+          List<Planning.Rij> s = new ArrayList<Planning.Rij>(); for (Planning.Rij r : st) if (!r.klaar) s.add(r); for (Planning.Rij r : st) if (r.klaar) s.add(r); st = s;
+        }
+        for (int i = 0; i < n; i++) w.addView(R.id.boven, rij(c, st.get(i), R.layout.rij_stap));
+        vrij -= n * hStap;
+        if (n > 0 && n < st.size()) { w.addView(R.id.boven, tekst(c, "+ " + (st.size() - n) + (st.size() - n == 1 ? " deeltaak" : " deeltaken") + " in Voilà")); vrij -= hTekst; }
+      }
       if (agenda) {
         w.addView(R.id.boven, kop(c, "In je agenda", "")); vrij -= hKop;
         int nTaken = Math.min(3, Math.max(1, p.open.size() + p.laat.size()));
@@ -143,8 +153,9 @@ public class VoilaWidget extends AppWidgetProvider {
     }
     return r;
   }
-  private static RemoteViews taak(Context c, Planning.Rij t) {
-    RemoteViews r = rv(c, R.layout.rij_taak);
+  private static RemoteViews taak(Context c, Planning.Rij t) { return rij(c, t, R.layout.rij_taak); }
+  private static RemoteViews rij(Context c, Planning.Rij t, int vorm) {
+    RemoteViews r = rv(c, vorm);
     SpannableString s = new SpannableString(t.titel);
     if (t.belangrijk) s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0);
     if (t.klaar) s.setSpan(new StrikethroughSpan(), 0, s.length(), 0);
@@ -152,12 +163,13 @@ public class VoilaWidget extends AppWidgetProvider {
     r.setTextColor(R.id.tekst, t.klaar ? 0xFF876570 : 0xFF3A1F29);
     r.setImageViewResource(R.id.vink, t.klaar ? R.drawable.vak_klaar : R.drawable.vak_leeg);
     r.setContentDescription(R.id.vink, t.klaar ? "Terug openzetten" : "Afvinken");
-    r.setOnClickPendingIntent(R.id.vink, actie(c, Acties.VINK, t.id, !t.klaar));
+    r.setOnClickPendingIntent(R.id.vink, actie(c, Acties.VINK, t.id, !t.klaar, t.stap));
     if (!t.tag.isEmpty()) { r.setViewVisibility(R.id.tag, View.VISIBLE); r.setTextViewText(R.id.tag, t.tag); }
     return r;
   }
-  private static PendingIntent actie(Context c, String wat, String id, boolean klaar) {
-    Intent i = new Intent(c, Acties.class).setAction(wat).setData(Uri.fromParts("voila", id + "/" + klaar, null)).putExtra("id", id).putExtra("klaar", klaar).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+  private static PendingIntent actie(Context c, String wat, String id, boolean klaar) { return actie(c, wat, id, klaar, -1); }
+  private static PendingIntent actie(Context c, String wat, String id, boolean klaar, int stap) {
+    Intent i = new Intent(c, Acties.class).setAction(wat).setData(Uri.fromParts("voila", id + "/" + klaar + "/" + stap, null)).putExtra("id", id).putExtra("klaar", klaar).putExtra("stap", stap).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
     return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
   }
   /** Opent de geïnstalleerde Voilà-app als die er is, anders de browser. */

@@ -15,6 +15,8 @@ final class Planning {
   static final class Rij {
     String id, titel, tijd = "", tag = "", kleur = "#8E4459";
     boolean klaar, belangrijk, examen;
+    int stap = -1;                                   // deeltaak: plaats in steps van het blok met dit id
+    final List<Rij> stappen = new ArrayList<Rij>();  // deeltaken van een studieblok
   }
   final List<Rij> events = new ArrayList<Rij>(), open = new ArrayList<Rij>(), laat = new ArrayList<Rij>(), klaar = new ArrayList<Rij>();
   Rij studie;            // huidig of volgend studieblok (id == null: enkel vakken van de dag)
@@ -122,6 +124,12 @@ final class Planning {
       studie.titel = !s(b, "what").isEmpty() ? s(b, "what") : v == null ? "Studeren" : s(v, "name");
       if (v != null && !s(v, "color").isEmpty()) studie.kleur = s(v, "color");
       studie.tijd = (s(b, "start").compareTo(nu) <= 0 ? "Nu studeren" : "Volgend studieblok") + ", " + s(b, "start") + "–" + s(b, "end");
+      JSONArray st = b.optJSONArray("steps"); int af = 0;
+      for (int i = 0; st != null && i < st.length(); i++) {
+        JSONObject x = st.optJSONObject(i); if (x == null) continue;
+        Rij r = new Rij(); r.id = studie.id; r.stap = i; r.titel = s(x, "t"); r.klaar = x.optBoolean("done"); studie.stappen.add(r); if (r.klaar) af++;
+      }
+      if (!studie.stappen.isEmpty()) studie.tijd += ", " + af + " van " + studie.stappen.size() + " klaar";
       return;
     }
     JSONArray vs = dagplan == null ? null : dagplan.optJSONArray("subjects");
