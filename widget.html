@@ -46,6 +46,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .study b{display:block;font-size:15px;font-weight:800;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .study .lbl{color:var(--ec,var(--accent))}
 .study.now{background:linear-gradient(90deg,color-mix(in srgb,var(--ec,var(--accent)) 12%,var(--card)),var(--card))}
+.study.hassteps{align-items:flex-start}
+.study .n2{margin-left:4px;letter-spacing:0}
+.sstep{display:flex;align-items:center;gap:7px;width:100%;text-align:left;font-size:13.5px;padding:3px 0;min-width:0}
+.sstep i{width:18px;height:18px;border-radius:6px;border:2px solid color-mix(in srgb,var(--ec,var(--accent)) 55%,var(--line));flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:900}
+.sstep span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sstep.done i{background:var(--accent);border-color:var(--accent)}
+.sstep.done span{text-decoration:line-through;color:var(--muted)}
 .okbtn{flex:none;padding:6px 10px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px}
 .okbtn:hover{background:var(--dark)}
 /* agenda */
@@ -218,8 +225,9 @@ function studyCard(td,nh){
   const blocks=[...((S.study.over&&S.study.over[td])||(S.study.tpl&&S.study.tpl[(parse(td).getDay()+6)%7])||[])];
   const ss=studyOn(td).filter(s=>!s.done&&(s.end||'99')>nh);
   if(ss.length){
-    const s=ss[0],sub=subjById(s.subject),now=(s.start||'')<=nh;
-    return `<div class="card study ${now?'now':''}" style="--ec:${sub.color}"><div class="grow"><div class="lbl">${now?'Nu studeren':'Volgend blok'} · ${esc(s.start)}–${esc(s.end)}</div><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b></div><button class="okbtn" data-act="sdone" data-id="${s.id}">✓ Klaar</button></div>`;
+    const s=ss[0],sub=subjById(s.subject),now=(s.start||'')<=nh,st=s.steps||[];
+    const steps=st.length?`<div style="margin-top:3px">${st.map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="sstep" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
+    return `<div class="card study ${now?'now':''} ${st.length?'hassteps':''}" style="--ec:${sub.color}"><div class="grow"><div class="lbl">${now?'Nu studeren':'Volgend blok'} · ${esc(s.start)}–${esc(s.end)}${st.length?`<span class="n2">${st.filter(x=>x.done).length}/${st.length}</span>`:''}</div><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b>${steps}</div><button class="okbtn" data-act="sdone" data-id="${s.id}">✓ Klaar</button></div>`;
   }
   const dp=dayPlan(td);
   if(dp&&dp.subjects&&dp.subjects.length&&blocks.some(b=>b.end>nh)){
@@ -277,6 +285,10 @@ $w.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id,v=b.dataset.v;
   if(act==='open'){e.preventDefault();window.open('./#'+v,'voila-main');return}
+  if(act==='sstep'){ // zelfde regel als in de app: alle taken afgevinkt = blok klaar
+    const t=S.tasks[id];if(!t)return;const old=t.steps||[],i=+b.dataset.i,st=old.map((x,k)=>k===i?{...x,done:!x.done}:x);if(!st[i])return;
+    const was=old.every(x=>x.done),now=st.every(x=>x.done),done=now?true:was?false:!!t.done;
+    if(st[i].done)b.classList.add('done');setTimeout(()=>upd(id,{steps:st,done,doneAt:done?(t.doneAt||Date.now()):null}),st[i].done?160:0);return}
   if(act==='toggle'||act==='sdone'){const t=S.tasks[id];if(!t)return;const nd=!t.done;if(nd)b.classList.add('pop');setTimeout(()=>upd(id,{done:nd,doneAt:nd?Date.now():null}),nd?160:0);return}
   if(act==='showdone'){S.showDone=!S.showDone;render();return}
   if(act==='add'){const i=$w.ownerDocument.getElementById('wadd');addTask(i.value);i.value='';i.focus();return}
