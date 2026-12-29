@@ -1120,8 +1120,8 @@ async function doExport(btn){
 
 
 // ---------- week leegmaken ----------
-function weekContents(st,day){ // day = enkel die dag, anders de hele week
-  const days=day?[day]:[...Array(7)].map((_,i)=>addDays(st,i)),inW=d=>days.includes(d);
+function weekContents(st,sel){ // sel = gekozen dagen, leeg = de hele week
+  const days=sel&&sel.length?sel:[...Array(7)].map((_,i)=>addDays(st,i)),inW=d=>days.includes(d);
   const mine=Object.values(S.tasks).filter(t=>!t._loc||t._loc==='me');
   const once=t=>!t.repeat||t.repeat==='none';
   return {
@@ -1135,25 +1135,25 @@ function weekContents(st,day){ // day = enkel die dag, anders de hele week
   };
 }
 const CW_LABELS=[['study','Studieblokken'],['dayplan','Vak van de dag'],['tasks','Taken → terug naar "Nog in te plannen"'],['events','Losse lessen & activiteiten'],['exams','Examens'],['rec','Herhalende activiteiten (alleen dan overslaan)']];
-function openClear(st,day){S.cw={start:st,day:day||null,sel:{study:true,dayplan:true,tasks:false,events:false,exams:false,rec:false}};openSheet('clear');renderClear()}
+function openClear(st,day){S.cw={start:st,days:day?[day]:[],sel:{study:true,dayplan:true,tasks:false,events:false,exams:false,rec:false}};openSheet('clear');renderClear()}
 function renderClear(){
-  const st=S.cw.start,day=S.cw.day,c=weekContents(st,day),s=S.cw.sel,el=$sheet();
+  const st=S.cw.start,sd=S.cw.days,one=sd.length===1,c=weekContents(st,sd),s=S.cw.sel,el=$sheet();
   const n=CW_LABELS.reduce((a,[k])=>a+(s[k]?c[k].length:0),0);
   const shared=Object.values(S.tasks).some(t=>t._loc&&t._loc!=='me'&&c.days.includes(t.date));
-  el.innerHTML=`<div class="sheettag">${day?'Dag':'Week'} leegmaken</div><div class="tin" style="border:0;padding-bottom:2px">${esc(day?fmt(day,{weekday:'long',day:'numeric',month:'long'}):weekLabel(st))}</div>
-   <div class="chips" style="margin:6px 0 14px"><button class="pick ${day?'':'on'}" data-act="cwday" data-v="">Hele week</button>${[...Array(7)].map((_,i)=>addDays(st,i)).map(d=>`<button class="pick ${day===d?'on':''}" data-act="cwday" data-v="${d}">${WDS[wdOf(d)]} ${parse(d).getDate()}</button>`).join('')}</div>
-   <p class="hint" style="margin-top:0">Kies wat je uit deze ${day?'dag':'week'} wilt halen.</p>
+  el.innerHTML=`<div class="sheettag">${one?'Dag':sd.length?'Dagen':'Week'} leegmaken</div><div class="tin" style="border:0;padding-bottom:2px">${esc(one?fmt(sd[0],{weekday:'long',day:'numeric',month:'long'}):sd.length?sd.map(d=>WDS[wdOf(d)]+' '+parse(d).getDate()).join(', ').replace(/, ([^,]*)$/,' en $1'):weekLabel(st))}</div>
+   <div class="chips" style="margin:6px 0 14px"><button class="pick ${sd.length?'':'on'}" data-act="cwday" data-v="">Hele week</button>${[...Array(7)].map((_,i)=>addDays(st,i)).map(d=>`<button class="pick ${sd.includes(d)?'on':''}" data-act="cwday" data-v="${d}">${WDS[wdOf(d)]} ${parse(d).getDate()}</button>`).join('')}</div>
+   <p class="hint" style="margin-top:0">Je kunt meerdere dagen aantikken. Kies daaronder wat je eruit wilt halen.</p>
    <div class="cwlist">${CW_LABELS.map(([k,l])=>`<button class="cwrow ${s[k]&&c[k].length?'on':''}" data-act="cwsel" data-v="${k}" ${c[k].length?'':'disabled'}><span class="cwbox">${s[k]&&c[k].length?'✓':''}</span><span class="cwl">${l}</span><span class="cnt">${c[k].length}</span></button>`).join('')}</div>
    ${shared?'<p class="hint">Activiteiten en taken in gedeelde agenda\'s blijven staan, zodat je niets weghaalt bij anderen.</p>':''}
    <p class="hint">Je kunt dit daarna nog ongedaan maken.</p>
    <div class="sheetfoot"><button class="danger" style="color:var(--muted)" data-act="sheetclose">Annuleren</button><button class="btn ${S.delArm?'warnbtn':''}" data-act="cwgo" ${n?'':'disabled'}>${n?(S.delArm?'Zeker? Tik nog eens':`Leegmaken (${n})`):'Niets geselecteerd'}</button></div>`;
 }
 function doClear(){
-  const day=S.cw.day,c=weekContents(S.cw.start,day),s=S.cw.sel,backup=[];let n=0;
+  const nd=S.cw.days.length,c=weekContents(S.cw.start,S.cw.days),s=S.cw.sel,backup=[];let n=0;
   ['study','dayplan','events','exams'].forEach(k=>{if(s[k])c[k].forEach(t=>{backup.push({...t});del(t.id);n++})});
   if(s.tasks)c.tasks.forEach(t=>{backup.push({...t});upd(t.id,{date:null});n++});
   if(s.rec)c.rec.forEach(t=>{backup.push({...t});const occ=c.days.filter(d=>occurs(t,d));put({...t,skip:[...new Set([...(t.skip||[]),...occ])]});n++});
-  S.undo=backup;S.undoDel=null;closeEdit();render();snack(`${day?'Dag':'Week'} leeggemaakt (${n} ${n===1?'item':'items'})`);
+  S.undo=backup;S.undoDel=null;closeEdit();render();snack(`${nd>1?nd+' dagen':nd?'Dag':'Week'} leeggemaakt (${n} ${n===1?'item':'items'})`);
 }
 let snTo;
 function snack(m){const el=document.getElementById('snack');el.querySelector('span').textContent=m;el.hidden=false;clearTimeout(snTo);snTo=setTimeout(()=>{el.hidden=true;S.undo=S.undoDel=null},10000)}
@@ -1269,7 +1269,7 @@ async function studyClick(act,b,e){
     case 'xpn':{const f=document.getElementById('xp-from');S.xp.from=f.value;S.xp.to=addDays(S.xp.from,(+v-1)*7);renderExport();return true}
     case 'xpgo':doExport(b);return true;
     case 'cwopen':openClear(v);return true;
-    case 'cwday':S.cw.day=v||null;S.delArm=false;renderClear();return true;
+    case 'cwday':S.cw.days=!v?[]:S.cw.days.includes(v)?S.cw.days.filter(d=>d!==v):[...S.cw.days,v].sort();S.delArm=false;renderClear();return true;
     case 'cwdayopen':openClear(monday(v),v);return true;
     case 'cwsel':S.cw.sel[v]=!S.cw.sel[v];S.delArm=false;renderClear();return true;
     case 'cwgo':if(!S.delArm){S.delArm=true;renderClear()}else doClear();return true;
