@@ -222,8 +222,8 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .calchip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13.5px;white-space:nowrap}
 .calchip i,.cdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .calchip.off{opacity:.5}.calchip.off i{background:transparent!important;box-shadow:inset 0 0 0 2px var(--muted)}
-.chip.cal{display:inline-flex;align-items:center;gap:5px}
-.chip.cal i{width:8px;height:8px;border-radius:50%}
+.chip.cal{display:inline-flex;min-width:0;max-width:100%;overflow:hidden;align-items:center;gap:5px}
+.chip.cal i{flex:none;width:8px;height:8px;border-radius:50%}
 .les{--ec:var(--violet);background:color-mix(in srgb,var(--ec) 13%,var(--card));border-left:3px solid var(--ec)}
 .les .lt{color:color-mix(in srgb,var(--ec) 70%,var(--ink))}
 .les .kb{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--ec) 22%,transparent);color:color-mix(in srgb,var(--ec) 60%,var(--ink))}
@@ -297,6 +297,10 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .sstep i{width:20px;height:20px;border-radius:7px;border:2px solid color-mix(in srgb,var(--ec) 60%,var(--line));display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#fff;flex:none}
 .sstep span{flex:1;min-width:0;overflow-wrap:anywhere}
 .sstep.done i{background:var(--accent);border-color:var(--accent)}
+.kids{margin:2px 0 0}.kids .sstep{padding:6px 0}
+.vlist>.kids{margin:-2px 0 6px 34px}.ssteps>.kids{margin:0 0 2px 28px}
+.cit .ssteps>.kids{margin:0 0 1px 14px}
+.tcell .kids .sstep{font-size:12px;gap:6px;padding:3px 0}.tcell .kids i{width:16px;height:16px;border-radius:5px;font-size:10px}
 .sstep.done span{text-decoration:line-through;color:var(--muted)}
 .scount{font-style:normal;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .scell .shead{display:flex;align-items:baseline;gap:5px;min-width:0}
@@ -718,6 +722,8 @@ function dlChip(dl){
   return `<span class="chip">deadline ${shortDate(dl)}</span>`;
 }
 const calChip=t=>{const c=calOf(t);return (t.cal&&t.cal!=='prive')||c.shared?`<span class="chip cal"><i style="background:${c.color}"></i>${esc(c.name)}</span>`:''};
+// stapjes van een taak, meteen afvinkbaar zonder de taak te openen
+const kidsHtml=(t,c)=>!t.done&&t.steps&&t.steps.length?`<div class="ssteps kids"${c?` style="--ec:${c}"`:''}>${t.steps.map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="step" data-id="${t.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
 function row(t,o={}){
   const m=[];
   const cc=hasSub(t)?`<span class="chip cal"><i style="background:${subjById(t.subject).color}"></i>${esc(subjById(t.subject).name)}</span>`:calChip(t);if(cc)m.push(cc);
@@ -728,7 +734,7 @@ function row(t,o={}){
   if(t.steps&&t.steps.length)m.push(`<span class="chip">${t.steps.filter(s=>s.done).length}/${t.steps.length} stapjes</span>`);
   return `<div class="task ${t.done?'done':''} ${t.important?'imp':''}">
     <button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button>
-    <div class="tbody" data-act="edit" data-id="${t.id}"><div class="ttl">${esc(t.title)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${o.extra?`<div class="acts">${o.extra(t)}</div>`:''}</div>
+    <div class="tbody" data-act="edit" data-id="${t.id}"><div class="ttl">${esc(t.title)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${kidsHtml(t,hasSub(t)?subjById(t.subject).color:calOf(t).color)}${o.extra?`<div class="acts">${o.extra(t)}</div>`:''}</div>
     <button class="star" data-act="star" data-id="${t.id}" aria-label="Belangrijk">${t.important?'★':'☆'}</button>
   </div>`;
 }
@@ -915,14 +921,14 @@ function dayAlloc(d){
   return m;
 }
 const blockTodos=s=>dayAlloc(s.date).get(s.id)||[];
-const todosHtml=l=>l.length?`<div class="ssteps">${l.map(x=>`<button class="sstep ${x.done?'done':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${!!x.done}" title="${esc(x.title)}"><i>${x.done?'✓':''}</i><span>${esc(x.title)}</span></button>`).join('')}</div>`:'';
+const todosHtml=l=>l.length?`<div class="ssteps">${l.map(x=>`<button class="sstep ${x.done?'done':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${!!x.done}" title="${esc(x.title)}"><i>${x.done?'✓':''}</i><span>${esc(x.title)}</span></button>${kidsHtml(x)}`).join('')}</div>`:'';
 function vVakken(){
   const td=today(),far='9999',subs=S.study.subjects.map(s=>{const ex=examOf(s);return {s,ex,k:!ex?far:ex<td?far+ex:ex}}).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
   let h=`<h2 class="big">Vakken</h2><p class="sub">Alles wat je per vak moet doen. Zet een to do op een dag en ze staat in je studielijst.</p>`;
   if(!subs.length)return h+`<div class="card empty">Voeg eerst je vakken toe.<br><button class="btn" data-act="subnew" style="margin-top:12px">+ Vak toevoegen</button></div>`;
   h+=`<div class="vakken">`+subs.map(({s,ex})=>{
     const l=todos(s.id),open=l.filter(t=>!t.done),done=l.filter(t=>t.done),n=ex?diff(td,ex):null,shut=S.vakShut.includes(s.id),free=open.filter(t=>!t.date).length,old=(s.chapters||[]).length;
-    const line=t=>`<div class="vt ${t.done?'done':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><button class="vtt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(x=>x.done).length}/${t.steps.length}</small>`:''}</button>${t.done?'':t.date?`<button class="mini ${t.date<td?'late':'grey'}" data-act="plan" data-id="${t.id}">${t.date===td?'vandaag':t.date===addDays(td,1)?'morgen':esc(shortDate(t.date))}</button>`:`<button class="mini" data-act="plan" data-id="${t.id}">Plan in</button>`}</div>`;
+    const line=t=>`<div class="vt ${t.done?'done':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><button class="vtt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(x=>x.done).length}/${t.steps.length}</small>`:''}</button>${t.done?'':t.date?`<button class="mini ${t.date<td?'late':'grey'}" data-act="plan" data-id="${t.id}">${t.date===td?'vandaag':t.date===addDays(td,1)?'morgen':esc(shortDate(t.date))}</button>`:`<button class="mini" data-act="plan" data-id="${t.id}">Plan in</button>`}</div>${kidsHtml(t)}`;
     return `<section class="vak" style="--ec:${s.color}"><div class="vakh"><button class="vn" data-act="vakshut" data-id="${s.id}" aria-expanded="${!shut}">${esc(s.name)} <span style="color:var(--muted)">${shut?'▸':'▾'}</span></button></div>
       <div class="vakm">${ex?`<span class="chip ${n<0?'':n<=3?'red':n<=10?'orange':''}">${n<0?'examen voorbij':n===0?'examen vandaag':n===1?'examen morgen':'examen over '+n+' d'}</span>`:''}${l.length?`<span>${done.length} van ${l.length} klaar${free?` · ${free} zonder dag`:''}</span>`:''}<button class="ve" data-act="subedit" data-id="${s.id}" aria-label="${esc(s.name)} aanpassen">Aanpassen</button></div>
       ${l.length?`<div class="vbar"><i style="width:${Math.round(done.length/l.length*100)}%"></i></div>`:''}
@@ -1009,7 +1015,7 @@ function studyCell(d,list,rowEnd,hgt){
     const t=b.end!==rowEnd?`<small>${esc(b.start)}–${esc(b.end)}</small>`:'';
     if(!s)return dsub?`<button class="scell empty pre ${isNow?'now':''}" style="--ec:${dsub.color}" data-act="snew" data-v="${d}|${b.start}|${b.end}" aria-label="Blok plannen">${t}<span>${esc(dsub.name)}${dp.subjects.length>1?' …':''}</span></button>`:`<button class="scell empty ${isNow?'now':''}" data-act="snew" data-v="${d}|${b.start}|${b.end}" aria-label="Blok plannen">${t}+</button>`;
     const sub=subjById(s.subject);
-    const td_=blockTodos(s),ns=stepsOf(s).length+td_.length,tt=ns&&hgt-41<ns*19?'':t; // te weinig plaats: de taken gaan voor op het uur
+    const td_=blockTodos(s),ns=stepsOf(s).length+td_.length,nr=ns+td_.reduce((n,x)=>n+(x.done?0:stepsOf(x).length),0),tt=ns&&hgt-41<nr*19?'':t; // te weinig plaats: de taken gaan voor op het uur
     return `<div class="scell ${s.done?'done':''} ${isNow?'now':''} ${clash?'clash':''} ${ns?'hassteps':''} ${s.buffer?'buffer':''}" style="--ec:${sub.color}"${clash?` title="Overlapt met ${esc(clash.title)}"`:''}><button class="check" data-act="sdone" data-id="${s.id}" aria-label="Afvinken">${s.done?'✓':''}</button><div class="sbody" data-act="sedit" data-id="${s.id}">${ns?`${tt}<div class="shead"><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b><em class="scount">${stepsOf(s).filter(x=>x.done).length+td_.filter(x=>x.done).length}/${ns}</em></div><div class="sscroll">${todosHtml(td_)}${stepsHtml(s)}</div>`:`${t}<b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b>`}${clash?`<span class="clw">overlapt met ${(EKIND[clash.ekind||'activiteit']||'').toLowerCase()}</span>`:''}</div></div>`;
   }).join('');
 }
@@ -1036,7 +1042,7 @@ function dayHeadHtml(d,td){
 function taskCellHtml(d,td,A){
   const inBlok=new Set();dayAlloc(d).forEach((l,id)=>{const s=S.tasks[id];if(minsOf(s.start,s.end)>=55)l.forEach(t=>inBlok.add(t.id))}); // staat al in een blok
   const ts=A.filter(t=>t.date===d&&!inBlok.has(t.id)).sort((a,b)=>(a.done-b.done)||sortT(a,b)),dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
-  return `<div class="cc ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)}>${ts.map(t=>`<div class="tcell ${t.done?'done':''} ${t.important?'imp':''} ${t.deadline===d&&!t.done?'dl':''}" style="--ec:${hasSub(t)?subjById(t.subject).color:calOf(t).color}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(s=>s.done).length}/${t.steps.length}</small>`:''}${hasSub(t)?` <small>${esc(subjById(t.subject).name)}</small>`:''}</span></div>`).join('')}${dls.map(t=>`<div class="dlc" data-act="edit" data-id="${t.id}"><b>Deadline</b> ${esc(t.title)}</div>`).join('')}<div class="tadd"><button data-act="tnew" data-v="${d}">+ taak</button><button data-act="newev" data-v="${d}">+ activiteit</button>${d>=td&&canPick()?`<button data-act="spick" data-v="${d}">+ uit vakken</button>`:''}</div></div>`;
+  return `<div class="cc ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)}>${ts.map(t=>`<div class="tcell ${t.done?'done':''} ${t.important?'imp':''} ${t.deadline===d&&!t.done?'dl':''}" style="--ec:${hasSub(t)?subjById(t.subject).color:calOf(t).color}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(s=>s.done).length}/${t.steps.length}</small>`:''}${hasSub(t)?` <small>${esc(subjById(t.subject).name)}</small>`:''}${kidsHtml(t)}</span></div>`).join('')}${dls.map(t=>`<div class="dlc" data-act="edit" data-id="${t.id}"><b>Deadline</b> ${esc(t.title)}</div>`).join('')}<div class="tadd"><button data-act="tnew" data-v="${d}">+ taak</button><button data-act="newev" data-v="${d}">+ activiteit</button>${d>=td&&canPick()?`<button data-act="spick" data-v="${d}">+ uit vakken</button>`:''}</div></div>`;
 }
 function dayPlanCellHtml(d,td){
   const dp=dayPlan(d),sl=(dp&&dp.subjects||[]).map(subjById);
