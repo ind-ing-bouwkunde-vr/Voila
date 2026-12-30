@@ -262,7 +262,7 @@ function render(){
   const open=mine.filter(t=>!t.done).sort(sortT),done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const late=A.filter(t=>!t.done&&t.date&&t.date<td).sort((a,b)=>a.date<b.date?-1:1);
   const pct=mine.length?Math.round(done.length/mine.length*100):0;
-  const row=(t,tag)=>`<div class="task ${t.done?'done':''} ${t.important?'imp':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" title="${esc(t.title)}">${esc(t.title)}</span>${tag||''}${t.important?'<span class="star">★</span>':''}</div>`;
+  const row=(t,tag)=>`<div class="task ${t.done?'done':''} ${t.important?'imp':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" title="${esc(t.title)}">${esc(t.title)}${(S.study.subjects||[]).some(s=>s.id===t.subject)?` <small style="color:var(--muted)">${esc(subjById(t.subject).name)}</small>`:''}</span>${tag||''}${t.important?'<span class="star">★</span>':''}</div>`;
   h+=`<div class="card tasks"><div class="lbl">Vandaag<span class="cnt">${done.length}/${mine.length} klaar</span></div>${mine.length?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}`;
   h+=open.map(t=>row(t)).join('');
   h+=late.slice(0,3).map(t=>row(t,`<span class="tag">${diff(t.date,td)===1?'gisteren':shortDate(t.date)}</span>`)).join('');
