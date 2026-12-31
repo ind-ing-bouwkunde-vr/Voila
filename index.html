@@ -663,14 +663,14 @@ function startListening(u){
   },syncErr));
   // gedeelde agenda's waar ik lid van ben
   unsubs.push(F.onSnapshot(F.query(F.collection(db,'calendars'),F.where('members','array-contains',u.uid)),snap=>{
-    const now={};snap.forEach(d=>{if(d.data().app!=='londen')now[d.id]={...d.data(),id:d.id}}); // de reis van de Londen-app hoort hier niet
+    const now={};snap.forEach(d=>{if(!['londen','reis'].includes(d.data().app))now[d.id]={...d.data(),id:d.id}}); // de reis van de Londen-app hoort hier niet
     for(const cid in calUnsubs)if(!now[cid]){calUnsubs[cid]();delete calUnsubs[cid];delete S.src[cid]}
     for(const cid in now)if(!calUnsubs[cid])calUnsubs[cid]=F.onSnapshot(itemCol(cid),s=>{const m={};s.forEach(d=>{m[d.id]={...norm(d.data()),id:d.id,_loc:cid}});S.src[cid]=m;rebuild();render();refreshSheet()},e=>console.warn('shared items',e));
     S.shared=now;rebuild();render();refreshSheet();
   },e=>console.warn('calendars',e)));
   // uitnodigingen voor mij
   unsubs.push(F.onSnapshot(F.query(F.collection(db,'calendars'),F.where('invites','array-contains',myEmail())),snap=>{
-    const l=[];snap.forEach(d=>{if(d.data().app!=='londen')l.push({...d.data(),id:d.id})});S.invites=l;render();
+    const l=[];snap.forEach(d=>{if(!['londen','reis'].includes(d.data().app))l.push({...d.data(),id:d.id})});S.invites=l;render();
   },e=>console.warn('invites',e)));
 }
 

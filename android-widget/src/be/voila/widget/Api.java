@@ -144,7 +144,7 @@ final class Api {
     JSONObject shared = new JSONObject();
     final List<String> plaatsen = new ArrayList<String>(); plaatsen.add("me");
     for (JSONObject k : zoek("", "calendars", filter("members", "ARRAY_CONTAINS", uid), t))
-      if (!"londen".equals(Planning.s(k, "app"))) { shared.put(k.getString("id"), new JSONObject().put("name", Planning.s(k, "name")).put("color", Planning.s(k, "color"))); plaatsen.add(k.getString("id")); }
+      if (!"londen".equals(Planning.s(k, "app")) && !"reis".equals(Planning.s(k, "app"))) { shared.put(k.getString("id"), new JSONObject().put("name", Planning.s(k, "name")).put("color", Planning.s(k, "color"))); plaatsen.add(k.getString("id")); }
     LocalDate d = LocalDate.now();
     JSONObject[] filters = {filter("date", "IN", d.toString(), d.plusDays(1).toString()), filter("done", "EQUAL", false),
         filter("repeat", "IN", "weekly", "biweekly"), filter("ekind", "EQUAL", "examen")};
