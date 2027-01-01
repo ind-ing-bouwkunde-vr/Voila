@@ -93,3 +93,7 @@ Rechtsboven zie je een bolletje: **groen** = gesynchroniseerd, **oranje** = offl
 ## Londen-app
 
 De reisplanner heeft een eigen repository: [Oh-my-London](https://github.com/ind-ing-bouwkunde-vr/Oh-my-London). `londen/` verwijst alleen door. Ze gebruikt hetzelfde Firebase-project en dezelfde accounts. De reis is een gedeelde agenda met `app:'londen'`, die Voilà niet toont.
+
+## Mijn 2027
+
+In de map `2027/` staat de jaarplanner, met dezelfde login als Voilà. De gegevens zitten in een eigen agenda (`calendars/planner-{uid}`, `app: 'planner'`) die Voilà en de widget niet tonen. De planner leest deadlines en examens uit Voilà, maar past daar niets aan. Bij wijzigingen: `CACHE` in `2027/sw.js` ophogen.
