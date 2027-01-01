@@ -96,4 +96,4 @@ De reisplanner heeft een eigen repository: [Oh-my-London](https://github.com/ind
 
 ## Mijn 2027
 
-In de map `2027/` staat de jaarplanner, met dezelfde login als Voilà. De gegevens zitten in een eigen agenda (`calendars/planner-{uid}`, `app: 'planner'`) die Voilà en de widget niet tonen. De planner leest deadlines en examens uit Voilà, maar past daar niets aan. Bij wijzigingen: `CACHE` in `2027/sw.js` ophogen.
+De jaarplanner is een aparte app in de repo `Mijn-2027`. De map `2027/` verwijst er alleen naar door. De planner leest deadlines en examens uit Voilà; zijn eigen gegevens (`app: 'planner'`) toont Voilà niet.
