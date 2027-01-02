@@ -299,8 +299,14 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .sstep.done i{background:var(--accent);border-color:var(--accent)}
 .kids{margin:2px 0 0}.kids .sstep{padding:6px 0}
 .vlist>.kids{margin:-2px 0 6px 34px}.ssteps>.kids{margin:0 0 2px 28px}
+.cit .dl2{display:none}
 .cit .ssteps>.kids{margin:0 0 1px 14px}
 .tcell .kids .sstep{font-size:12px;gap:6px;padding:3px 0}.tcell .kids i{width:16px;height:16px;border-radius:5px;font-size:10px}
+.sdag{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);background:var(--bg);border-radius:99px;padding:1px 8px;flex:none}
+.dl2{color:var(--muted);font-weight:700;font-size:.85em}
+.chapgrp{width:100%;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--ec) 8%,var(--card))}.chapgrp>div{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 12px}.chapgrp>div button{font-size:13px;padding:5px 10px}
+.chapchips small{font-weight:600;opacity:.75}
+.xsel.slot{width:calc(100% - 42px);margin:-2px 0 8px 42px;padding:8px 10px;font-size:13.5px;font-weight:600}
 .sstep.done span{text-decoration:line-through;color:var(--muted)}
 .scount{font-style:normal;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .scell .shead{display:flex;align-items:baseline;gap:5px;min-width:0}
@@ -319,7 +325,7 @@ input[type=time]{border:1px solid var(--line);border-radius:12px;padding:9px 11p
 .stepedit:focus{background:var(--bg);border-color:var(--accent)}
 .step.done .stepedit:not(:focus){text-decoration:line-through;color:var(--muted)}
 .scell.buffer:not(.empty),.sblock.buffer:not(.empty){background:color-mix(in srgb,var(--ec) 5%,var(--card));border:1.5px dashed color-mix(in srgb,var(--ec) 55%,transparent);border-left:3px solid var(--ec)}
-.chapchips{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+.chapchips{display:flex;flex-wrap:wrap;gap:6px;max-height:230px;overflow-y:auto}
 .chapchips button{padding:7px 12px;border-radius:99px;border:1.5px dashed color-mix(in srgb,var(--ec) 50%,var(--line));font-size:14px;font-weight:700;color:color-mix(in srgb,var(--ec) 60%,var(--ink));text-align:left;max-width:100%}
 .chapchips button.on{border-style:solid;border-color:var(--ec);background:color-mix(in srgb,var(--ec) 18%,var(--card))}
 main.mid,header.mid{max-width:1080px}
@@ -510,6 +516,10 @@ nav button{font-size:11.5px}
 #snack[hidden]{display:none}
 #snack button{color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent);padding:8px 12px;border-radius:10px;font-weight:800;white-space:nowrap}
 .uitleg small{white-space:normal!important;overflow:visible!important;line-height:1.35}
+.shop{padding:16px}.shop .vt{border-bottom:1px solid var(--line);padding:9px 0}.shop .vt:last-child{border:0}.shop .vtt{padding:4px 0;font-size:16px}.shop .x{color:var(--muted);font-size:20px;padding:2px 10px}
+.shopvaak{margin-top:12px}.shopvaak .pick{font-size:13.5px;padding:6px 12px}
+.shopdn{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--muted);font-weight:800;font-size:13.5px}
+.leftb.shopb{background:var(--accent-soft);color:var(--accent)}.leftb.shopb em{color:var(--accent)}
 .ob{max-width:520px;margin:auto}.ob h2{font-size:28px}
 .obdots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.obdots i{width:26px;height:5px;border-radius:9px;background:var(--line)}.obdots i.on{background:var(--accent)}
 .obopt{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:10px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg)}
@@ -582,10 +592,10 @@ const EKIND={activiteit:'Activiteit',les:'Les',examen:'Examen'};
 // ---------- state ----------
 const S={vakShut:lsGet('voila-vakdicht','').split(',').filter(Boolean),vakDone:null,tasks:{},src:{},view:'vandaag',week:0,showDone:false,mode:'loading',focusOpen:false,focusId:null,
   editId:null,ev:null,evNew:false,evOcc:null,editCal:null,sheet:null,delArm:false,timer:null,tInt:null,authMode:'login',side:lsGet('voila-side',innerWidth<980?'0':'1')==='1',sweek:0,sfrom:0,scount:4,sd:null,ss:null,ssNew:false,sub:null,subNew:false,subBack:null,bed:null,lastSubj:null,
-  theme:lsGet('voila-theme','petrol'),study:null,dmode:lsGet('voila-mode','auto'),cats:DEFAULT_CATS.map(c=>({...c})),hidden:[],off:[],ob:null,shared:{},invites:[]};
-const VIEWS=['vandaag','planning','vakken','deadlines','inbox','instellingen'];
+  theme:lsGet('voila-theme','petrol'),study:null,dmode:lsGet('voila-mode','auto'),cats:DEFAULT_CATS.map(c=>({...c})),hidden:[],off:[],vaak:{},shopCal:lsGet('voila-shop','me'),ob:null,shared:{},invites:[]};
+const VIEWS=['vandaag','planning','vakken','deadlines','inbox','boodschappen','instellingen'];
 // Onderdelen die iemand kan uitzetten. Uitzetten verbergt alleen, er gaat niets weg. off staat in de instellingen van het account.
-const PARTS=[['planning','Planning','Je week met lessen, taken en activiteiten.'],['studie','Studieblokken','Vaste uren waarin je een vak plant.'],['vakken','Vakken','Per vak een lijst met hoofdstukken en to do\'s.'],['deadlines','Deadlines','Wat moet wanneer af zijn, en je examens.'],['inbox','Hoofd leeg','Snel alles opschrijven, inplannen doe je later.']];
+const PARTS=[['planning','Planning','Je week met lessen, taken en activiteiten.'],['studie','Studieblokken','Vaste uren waarin je een vak plant.'],['vakken','Vakken','Per vak een lijst met hoofdstukken en to do\'s.'],['deadlines','Deadlines','Wat moet wanneer af zijn, en je examens.'],['inbox','Hoofd leeg','Snel alles opschrijven, inplannen doe je later.'],['boodschappen','Boodschappen','Een lijstje om af te vinken in de winkel. Staat bij Hoofd leeg.']];
 const on=k=>!S.off.includes(k);
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
@@ -634,13 +644,17 @@ function put(t){
   if(F&&USER)F.setDoc(F.doc(itemCol(loc),t.id),clean(nt)).catch(syncErr);
   render();
 }
-function upd(id,patch){const t=S.tasks[id];if(t)put({...t,...patch})}
+function upd(id,patch){const t=S.tasks[id];if(!t)return;
+  if(!patch.steps&&!t.type&&hasSub(t)&&('date' in patch||'around' in patch)&&stepsOf(t).some(x=>x.done||x.d!==undefined)){ // afgevinkte deeltaken blijven staan waar ze gedaan zijn, de rest verhuist mee
+    const op=openIx(t),ix='date' in patch?op:op.filter(i=>eff(t,i).d===t.date);
+    if(ix.length)patch={...patch,...planSteps(t,ix,'date' in patch?patch.date:t.date,patch.around||null)}}
+  put({...t,...patch})}
 function del(id){const t=S.tasks[id];if(!t)return;delete S.tasks[id];const loc=t._loc||'me';if(S.src[loc])delete S.src[loc][id];if(F&&USER)F.deleteDoc(F.doc(itemCol(loc),id)).catch(syncErr);render()}
 function addTask(title,extra={}){
   title=title.trim();if(!title)return;
   put({id:newId(),title,date:null,deadline:null,done:false,doneAt:null,important:false,est:null,steps:[],cal:defaultCal(),created:Date.now(),order:Date.now(),...extra});
 }
-function saveSettings(){if(!F||!USER)return;F.setDoc(F.doc(db,'users',USER.uid),{theme:S.theme,mode:S.dmode,cats:S.cats,hidden:S.hidden,off:S.off,study:S.study,email:myEmail()},{merge:true}).catch(syncErr)}
+function saveSettings(){if(!F||!USER)return;F.setDoc(F.doc(db,'users',USER.uid),{theme:S.theme,mode:S.dmode,cats:S.cats,hidden:S.hidden,off:S.off,vaak:S.vaak,study:S.study,email:myEmail()},{merge:true}).catch(syncErr)}
 const calRef=cid=>F.doc(db,'calendars',cid);
 async function createShared(name,color){const ref=F.doc(F.collection(db,'calendars'));await F.setDoc(ref,{name,color,owner:USER.uid,ownerEmail:myEmail(),members:[USER.uid],memberEmails:{[USER.uid]:myEmail()},invites:[],created:Date.now()});return ref.id}
 
@@ -650,7 +664,7 @@ function startListening(u){
   unsubs.push(F.onSnapshot(F.doc(db,'users',u.uid),{includeMetadataChanges:true},snap=>{
     const d=snap.exists()?snap.data():null;
     if(!d){if(!(snap.metadata&&snap.metadata.fromCache)&&!S.ob)startOb(true);return} // nieuw account: korte start
-    S.cats=(d.cats&&d.cats.length)?d.cats:DEFAULT_CATS.map(c=>({...c}));S.hidden=d.hidden||[];S.off=d.off||[];lsSet('voila-uit-'+u.uid,S.off.join());
+    S.cats=(d.cats&&d.cats.length)?d.cats:DEFAULT_CATS.map(c=>({...c}));S.hidden=d.hidden||[];S.off=d.off||[];S.vaak=d.vaak||{};lsSet('voila-uit-'+u.uid,S.off.join());
     {const ds=defaultStudy(),x=d.study||{};S.study={tpl:x.tpl||ds.tpl,subjects:x.subjects||[],over:x.over||{}}}
     if(d.theme&&THEMES[d.theme]){S.theme=d.theme;lsSet('voila-theme',d.theme)}
     if(d.mode){S.dmode=d.mode;lsSet('voila-mode',d.mode)}
@@ -734,7 +748,7 @@ function obClick(act,b){
   else if(act==='obskip'){if(o.fresh)saveSettings();else{S.theme=o.th;lsSet('voila-theme',o.th);applyTheme()}endOb();return}
   else if(act==='obklaar'){
     const taken=o.doel==='taken';
-    S.off=taken?['studie','vakken']:[...(o.doel==='school'?['inbox']:[]),...(o.uren==='geen'?['studie']:[])];
+    S.off=taken?['studie','vakken']:[...(o.doel==='school'?['inbox','boodschappen']:[]),...(o.uren==='geen'?['studie']:[])];
     if(o.fresh)S.cats=DEFAULT_CATS.filter(c=>c.id==='prive'||(!taken&&c.id==='school')).map(c=>({...c})); // Werk kan altijd nog bij Mijn agenda's
     if(!taken){
       if(URENSETS[o.uren])S.study.tpl=urenSet(o.uren);
@@ -755,7 +769,7 @@ async function init(){
     try{auth=Auth.initializeAuth(app,{persistence:[Auth.indexedDBLocalPersistence,Auth.browserLocalPersistence]})}catch(e){auth=Auth.getAuth(app)}
     try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
     Auth.onAuthStateChanged(auth,u=>{
-      stopListening();USER=u;S.tasks={};S.src={};S.shared={};S.invites=[];S.hidden=[];S.ob=null;S.off=u?lsGet('voila-uit-'+u.uid,'').split(',').filter(Boolean):[];S.cats=DEFAULT_CATS.map(c=>({...c}));S.study=defaultStudy();
+      stopListening();USER=u;S.tasks={};S.src={};S.shared={};S.invites=[];S.hidden=[];S.ob=null;S.vaak={};S.off=u?lsGet('voila-uit-'+u.uid,'').split(',').filter(Boolean):[];S.cats=DEFAULT_CATS.map(c=>({...c}));S.study=defaultStudy();
       if(!u){S.focusOpen=false;closeEdit();renderFocus();showAuth();return}
       S.authMode='login';S.mode='loading';showApp();render();
       startListening(u);
@@ -774,7 +788,12 @@ function dlChip(dl){
 }
 const calChip=t=>{const c=calOf(t);return (t.cal&&t.cal!=='prive')||c.shared?`<span class="chip cal"><i style="background:${c.color}"></i>${esc(c.name)}</span>`:''};
 // stapjes van een taak, meteen afvinkbaar zonder de taak te openen
-const kidsHtml=(t,c)=>!t.done&&t.steps&&t.steps.length?`<div class="ssteps kids"${c?` style="--ec:${c}"`:''}>${t.steps.map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="step" data-id="${t.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
+const dagNaam=d=>!d?'geen dag':d===today()?'vandaag':d===addDays(today(),1)?'morgen':shortDate(d);
+const kidsHtml=(t,c,ix,tags)=>{const l=ix||stepsOf(t).map((_,i)=>i);return (ix||!t.done)&&l.length?`<div class="ssteps kids"${c?` style="--ec:${c}"`:''}>${l.map(i=>{const x=t.steps[i];return `<button class="sstep ${x.done?'done':''}" data-act="step" data-id="${t.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span>${tags&&!x.done?`<em class="sdag">${esc(dagNaam(eff(t,i).d))}</em>`:''}</button>`}).join('')}</div>`:''};
+// wat van een to do op dag d hoort: null = alles
+const dayIx=(t,d)=>d&&isSplit(t)&&stepsOn(t,d).length?stepsOn(t,d):null;
+const restDag=(t,d)=>{const l=d&&isSplit(t)?openIx(t).map(i=>eff(t,i).d).filter(x=>x!==d):[];return l.length?(l.filter(Boolean).sort()[0]||'-'):null};
+const dayCheck=(t,d)=>{const ix=dayIx(t,d);return ix?`data-act="deel" data-ix="${ix}"`:'data-act="toggle"'};
 function row(t,o={}){
   const m=[];
   const cc=hasSub(t)?`<span class="chip cal"><i style="background:${subjById(t.subject).color}"></i>${esc(subjById(t.subject).name)}</span>`:calChip(t);if(cc)m.push(cc);
@@ -783,9 +802,11 @@ function row(t,o={}){
   if(t.est)m.push(`<span class="chip">${fmtMin(t.est)}</span>`);
   if(t.deadline&&!t.done&&!o.noDl)m.push(dlChip(t.deadline));
   if(t.steps&&t.steps.length)m.push(`<span class="chip">${t.steps.filter(s=>s.done).length}/${t.steps.length} stapjes</span>`);
-  return `<div class="task ${t.done?'done':''} ${t.important?'imp':''}">
-    <button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button>
-    <div class="tbody" data-act="edit" data-id="${t.id}"><div class="ttl">${esc(t.title)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${kidsHtml(t,hasSub(t)?subjById(t.subject).color:calOf(t).color)}${o.extra?`<div class="acts">${o.extra(t)}</div>`:''}</div>
+  const rd=restDag(t,o.day);if(rd)m.push(`<span class="chip">rest ${rd==='-'?'nog zonder dag':esc(dagNaam(rd))}</span>`);
+  const dn=doneOn(t,o.day);
+  return `<div class="task ${dn?'done':''} ${t.important?'imp':''}">
+    <button class="check" ${dayCheck(t,o.day)} data-id="${t.id}" aria-label="Afvinken">${dn?'✓':''}</button>
+    <div class="tbody" data-act="edit" data-id="${t.id}"><div class="ttl">${esc(t.title)}</div>${m.length?`<div class="meta">${m.join('')}</div>`:''}${kidsHtml(t,hasSub(t)?subjById(t.subject).color:calOf(t).color,dn?null:dayIx(t,o.day))}${o.extra?`<div class="acts">${o.extra(t)}</div>`:''}</div>
     <button class="star" data-act="star" data-id="${t.id}" aria-label="Belangrijk">${t.important?'★':'☆'}</button>
   </div>`;
 }
@@ -808,8 +829,8 @@ function inviteBanner(){
 // ---------- schermen ----------
 function vVandaag(){
   const td=today(),A=all();
-  const tasks=A.filter(t=>t.date===td);
-  const open=tasks.filter(t=>!t.done).sort(sortT),done=tasks.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const tasks=A.filter(t=>onDay(t,td)),dv={day:td};
+  const open=tasks.filter(t=>!doneOn(t,td)).sort(sortT),done=tasks.filter(t=>doneOn(t,td)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const imp=open.filter(t=>t.important),rest=open.filter(t=>!t.important&&!hasSub(t)),stu=open.filter(t=>!t.important&&hasSub(t)),stuAll=tasks.filter(hasSub);
   const overdue=A.filter(t=>!t.done&&t.date&&t.date<td).sort((a,b)=>a.date<b.date?-1:1);
   const soon=A.filter(t=>!t.done&&t.deadline&&diff(td,t.deadline)<=3&&t.date!==td).sort((a,b)=>a.deadline<b.deadline?-1:1);
@@ -819,6 +840,7 @@ function vVandaag(){
   const C=2*Math.PI*38;const ring=`<div class="hring"><svg width="100%" height="100%" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" style="transition:stroke-dashoffset .5s"/></svg><b><span>${done.length}/${tasks.length}<small>klaar</small></span></b></div>`;
   let h=inviteBanner()+`<section class="hero"><div><div class="hdate">${fmt(td,{weekday:'long'})}</div><h2>${fmt(td,{day:'numeric',month:'long'})}</h2><p>${feestOf(td)?feestOf(td).i+' '+feestOf(td).w:MOTTO[doy%MOTTO.length]}</p></div>${ring}</section>`;
   h+=calBar()+leftBanner();
+  {const n=on('boodschappen')?shopItems().filter(t=>!t.done).length:0;if(n)h+=`<button class="leftb shopb" data-act="view" data-v="boodschappen"><span>${pl(n,'boodschap','boodschappen')} te halen</span><em>Lijstje</em></button>`}
   if(S.mode==='ok'&&!Object.keys(S.tasks).length){ // nog helemaal leeg: eerste stappen
     const st=[...(on('vakken')?[['vakken','Zet je hoofdstukken bij je vakken','Typ "1-9" en je hebt Hoofdstuk 1 tot en met 9.']]:[]),...(on('planning')?[['planning',on('studie')?'Plan je week':'Zet je lessen en afspraken in je week',on('studie')?'Tik op een studieblok en kies een vak. Lessen zet je erbij met "+ activiteit".':'Tik op "+ activiteit" bij een dag. Een les kun je elke week laten herhalen.']]:[]),...(on('deadlines')?[['deadlines','Noteer je deadlines','Je ziet ze vanzelf verschijnen als ze dichtbij komen.']]:[])];
     h+=`<h3>Zo begin je</h3><div class="setlist uitleg"><div class="card setrow"><div class="grow"><b>Schrijf een taak op</b><small>Typ ze hieronder bij "Wat moet er vandaag gebeuren?" en druk op Enter.</small></div></div>${st.map(([v,b,s])=>`<div class="card setrow" data-act="view" data-v="${v}"><div class="grow"><b>${b}</b><small>${s}</small></div><button class="mini" data-act="view" data-v="${v}">Openen</button></div>`).join('')}</div>`}
@@ -826,8 +848,8 @@ function vVandaag(){
   h+=`<h3>In je agenda <span class="cnt">${ev.length}</span><button class="mini" data-act="newev" data-v="${td}">+ activiteit</button></h3>`;
   h+=ev.length?`<div class="lesrow">${ev.map(e=>evHtml(e,td,e.end&&e.end<nh)).join('')}</div>`:`<div class="card empty" style="padding:14px">Geen lessen of afspraken vandaag.</div>`;
   if(on('studie')){const sr=dayStudyRows(td).filter(r=>r.s),dp=dayPlan(td);if(!sr.length&&dp&&dp.subjects&&dp.subjects.length)h+=`<h3>Vandaag studeer je<button class="mini" data-act="view" data-v="planning">Planning</button></h3><div class="chips">${dp.subjects.map(id=>{const x=subjById(id);return `<span class="sdchip big" style="--ec:${x.color}">${esc(x.name)}</span>`}).join('')}</div>`;if(sr.length)h+=`<h3>Studeren vandaag <span class="cnt">${sr.filter(r=>r.s.done).length}/${sr.length}</span><button class="mini" data-act="view" data-v="planning">Planning</button></h3><div class="sblocks" style="padding:0">${sr.map(r=>studyRowHtml(td,r)).join('')}</div>`}
-  if(stuAll.length||(canPick()&&Object.keys(S.tasks).length)){h+=`<h3>Studielijst <span class="cnt">${stuAll.filter(t=>t.done).length}/${stuAll.length}</span>${stuAll.some(t=>!t.done)?'<button class="mini grey" data-act="resttom">Rest naar morgen</button>':''}<button class="mini" ${stuAll.some(t=>!t.done)?'style="margin-left:0"':''} data-act="spick" data-v="${td}">+ uit vakken</button></h3>`;
-    h+=stu.length?listCard(stu):`<div class="card empty" style="padding:14px">${!stuAll.length?'Nog niets gekozen voor vandaag.':stuAll.every(t=>t.done)?'Voilà, je studielijst is klaar.':'De rest staat bij je top 3.'}</div>`}
+  if(stuAll.length||(canPick()&&Object.keys(S.tasks).length)){h+=`<h3>Studielijst <span class="cnt">${stuAll.filter(t=>doneOn(t,td)).length}/${stuAll.length}</span>${stuAll.some(t=>!doneOn(t,td))?'<button class="mini grey" data-act="resttom">Rest naar morgen</button>':''}<button class="mini" ${stuAll.some(t=>!doneOn(t,td))?'style="margin-left:0"':''} data-act="spick" data-v="${td}">+ uit vakken</button></h3>`;
+    h+=stu.length?listCard(stu,dv):`<div class="card empty" style="padding:14px">${!stuAll.length?'Nog niets gekozen voor vandaag.':stuAll.every(t=>doneOn(t,td))?'Voilà, je studielijst is klaar.':'De rest staat bij je top 3.'}</div>`}
   h+=`<div style="height:16px"></div>`+addBox('add-today','Wat moet er vandaag gebeuren?','data-add-date="'+td+'"');
   h+=`<p class="hint">Tip: zet <b>!</b> achteraan voor belangrijk. Tik op een taak voor deadline, tijd, agenda of stapjes.</p>`;
   if(open.length)h+=`<button class="focusbtn" data-act="focus">Focusmodus — één taak tegelijk</button>`+(pipOK()?`<button class="pipbtn" data-act="pip">${PIP?'Mini-venster staat open':'Of: mini-venster in de hoek dat bovenaan blijft'}</button>`:'');
@@ -836,12 +858,12 @@ function vVandaag(){
   if(overdue.length)h+=`<h3>Van eerder <span class="cnt">${overdue.length}</span><button class="mini" data-act="alltoday">Alles naar vandaag</button></h3>`+listCard(overdue,{showDate:true,extra:t=>`<button class="mini" data-act="totoday" data-id="${t.id}">Vandaag</button><button class="mini grey" data-act="toinbox" data-id="${t.id}">Later</button>`});
   if(soon.length)h+=`<h3>Deadline in aantocht</h3>`+listCard(soon,{showDate:true,extra:t=>`<button class="mini" data-act="totoday" data-id="${t.id}">Vandaag</button>`});
   h+=`<h3>Top 3 van vandaag</h3>`;
-  if(imp.length){h+=listCard(imp);if(imp.length>3)h+=`<div class="box warn">Je hebt ${imp.length} toppers. Kies er max 3 — dan weet je brein waar te beginnen.</div>`}
+  if(imp.length){h+=listCard(imp,dv);if(imp.length>3)h+=`<div class="box warn">Je hebt ${imp.length} toppers. Kies er max 3 — dan weet je brein waar te beginnen.</div>`}
   else h+=`<div class="card empty">Tik op ☆ bij de taken die écht moeten. Max 3!</div>`;
   h+=`<h3>Ook vandaag</h3>`;
-  h+=rest.length?listCard(rest):`<div class="card empty">${open.length?'Niets extra. Lekker overzichtelijk.':tasks.length?'Voilà, alles is klaar. Geniet ervan.':'Nog niets gepland. Begin met één klein ding.'}</div>`;
+  h+=rest.length?listCard(rest,dv):`<div class="card empty">${open.length?'Niets extra. Lekker overzichtelijk.':tasks.length?'Voilà, alles is klaar. Geniet ervan.':'Nog niets gepland. Begin met één klein ding.'}</div>`;
   if(!on('inbox')&&!on('planning')){const l=A.filter(t=>!t.date&&!t.done&&!(hasSub(t)&&on('vakken'))).sort(sortT);if(l.length)h+=`<h3>Nog geen dag <span class="cnt">${l.length}</span></h3>`+listCard(l,{extra:t=>`<button class="mini" data-act="totoday" data-id="${t.id}">Vandaag</button>`})}
-  if(done.length){h+=`<button class="toggle" data-act="showdone">${S.showDone?'▾':'▸'} Klaar vandaag (${done.length})</button>`;if(S.showDone)h+=listCard(done)}
+  if(done.length){h+=`<button class="toggle" data-act="showdone">${S.showDone?'▾':'▸'} Klaar vandaag (${done.length})</button>`;if(S.showDone)h+=listCard(done,dv)}
   return h;
 }
 function vWeek(){
@@ -853,13 +875,13 @@ function vWeek(){
   h+=`<div class="row" style="margin:2px 0 14px"><button class="copybtn" data-act="copyweek" data-v="${start}">Kopieer lessen van vorige week</button><span class="hint" style="margin:0">Herhalende activiteiten staan er al vanzelf.</span></div><div class="grid">`;
   for(let i=0;i<7;i++){
     const d=addDays(start,i);
-    const ts=A.filter(t=>t.date===d).sort((a,b)=>(a.done-b.done)||sortT(a,b));
+    const ts=A.filter(t=>onDay(t,d)).sort((a,b)=>(doneOn(a,d)-doneOn(b,d))||sortT(a,b));
     const dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
     const mins=ts.filter(t=>!t.done).reduce((s,t)=>s+(+t.est||0),0);
     h+=`<div class="card day ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)}>${fLbl(d)?`<div class="fband">${fLbl(d)}</div>`:''}<div class="dayhead"><b>${fmt(d,{weekday:'long'})}</b><small>${parse(d).getDate()}/${parse(d).getMonth()+1}${mins?' · '+fmtMin(mins):''}</small></div>`;
     h+=evOn(d).map(e=>evHtml(e,d,false)).join('');
     if(on('studie'))h+=studyOn(d).map(studyHtmlForWeek).join('');
-    h+=ts.map(t=>row(t,{noDl:false})).join('');
+    h+=ts.map(t=>row(t,{noDl:false,day:d})).join('');
     h+=dls.map(t=>`<div class="task"><div class="tbody" data-act="edit" data-id="${t.id}"><span class="chip red">Deadline: ${esc(t.title)}</span></div></div>`).join('');
     h+=`<div class="dayadd"><input id="add-${d}" data-add-date="${d}" placeholder="+ taak" enterkeyhint="done" autocomplete="off"><button class="lesadd" data-act="newev" data-v="${d}">+ activiteit</button></div></div>`;
   }
@@ -890,9 +912,33 @@ function vDeadlines(){
   h+=`<p class="hint" style="margin-top:14px">Tip: plan een deadline-taak ook op een dag in (tik erop → "Wanneer doe je het?"). Examens voeg je toe als activiteit met soort "Examen".</p>`;
   return h;
 }
+// ---------- boodschappen ----------
+// Een boodschap is een item met type 'shop'. In een gedeelde agenda is het een samen lijstje.
+const shopCal=()=>S.shared[S.shopCal]?S.shopCal:'me';
+const shopItems=c=>Object.values(S.tasks).filter(t=>t.type==='shop'&&(t._loc||'me')===(c||shopCal())).sort((a,b)=>(a.order||0)-(b.order||0));
+const lijstTabs=v=>on('inbox')&&on('boodschappen')?`<div class="chips" style="margin-bottom:14px"><button class="pick ${v==='inbox'?'on':''}" data-act="view" data-v="inbox">Hoofd leeg</button><button class="pick ${v==='shop'?'on':''}" data-act="view" data-v="boodschappen">Boodschappen</button></div>`:'';
+function addShop(txt){
+  const l=String(txt).split(/\r?\n|,(?!\d)|;/).map(x=>x.replace(/^[-*•\s]+/,'').trim()).filter(Boolean),c=shopCal(),now=Date.now(),vaak={...S.vaak};
+  l.forEach((n,i)=>{const k=normT(n),x=shopItems(c).find(t=>normT(t.title)===k);vaak[k]={n,c:((vaak[k]||{}).c||0)+1};
+    if(x){if(x.done)upd(x.id,{done:false,order:now+i})}else put({id:newId()+i,type:'shop',title:n,done:false,cal:c==='me'?'prive':c,created:now+i,order:now+i})});
+  if(!l.length)return;
+  S.vaak=Object.fromEntries(Object.entries(vaak).sort((a,b)=>b[1].c-a[1].c).slice(0,60));saveSettings();
+}
+function vShop(){
+  const sh=Object.values(S.shared),c=shopCal(),l=shopItems(),op=l.filter(t=>!t.done),dn=l.filter(t=>t.done),inl=new Set(op.map(t=>normT(t.title)));
+  const vaak=Object.entries(S.vaak).filter(([k,x])=>x.c>1&&!inl.has(k)).sort((a,b)=>b[1].c-a[1].c).slice(0,10);
+  const rij=t=>`<div class="vt ${t.done?'done':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="${esc(t.title)} afvinken">${t.done?'✓':''}</button><button class="vtt" data-act="toggle" data-id="${t.id}">${esc(t.title)}</button><button class="x" data-act="shopdel" data-id="${t.id}" aria-label="${esc(t.title)} verwijderen">×</button></div>`;
+  let h=lijstTabs('shop')+`<h2 class="big">Boodschappen</h2><p class="sub">Typ wat je nodig hebt. Meerdere dingen? Zet er een komma tussen.</p>`;
+  if(sh.length)h+=`<div class="chips" style="margin-bottom:12px"><button class="pick ${c==='me'?'on':''}" data-act="shopcal" data-v="me">Alleen ik</button>${sh.map(x=>`<button class="pick ${c===x.id?'on':''}" data-act="shopcal" data-v="${x.id}">Samen: ${esc(x.name)}</button>`).join('')}</div>`;
+  h+=`<div class="card shop"><div class="vadd" style="margin:0"><input id="shop-add" placeholder="bv. melk, brood, 6 eieren" enterkeyhint="done" autocomplete="off"><button class="mini" data-act="shopadd">Toevoegen</button></div>`;
+  if(vaak.length)h+=`<div class="chips shopvaak">${vaak.map(([k,x])=>`<button class="pick" data-act="shopvaak" data-v="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>`;
+  h+=op.length?`<div class="vlist">${op.map(rij).join('')}</div>`:`<p class="hint" style="margin:14px 2px 4px">${dn.length?'Voilà, je hebt alles.':'Je lijstje is leeg.'}</p>`;
+  if(dn.length)h+=`<div class="shopdn"><span>In je mandje (${dn.length})</span><button class="mini grey" data-act="shopclear">Wissen</button></div>${dn.map(rij).join('')}`;
+  return h+`</div>`;
+}
 function vInbox(){
   const A=all().filter(t=>!t.date&&!t.done&&!hasSub(t)).sort(sortT);
-  let h=`<h2 class="big">Hoofd leegmaken</h2><p class="sub">Schrijf alles wat in je hoofd zit. Eén ding per regel. Inplannen doe je later.</p>`;
+  let h=lijstTabs('inbox')+`<h2 class="big">Hoofd leegmaken</h2><p class="sub">Schrijf alles wat in je hoofd zit. Eén ding per regel. Inplannen doe je later.</p>`;
   h+=`<div class="card"><textarea id="dump" placeholder="mama bellen&#10;boek terugbrengen bib&#10;oefeningen wiskunde maken"></textarea><div style="padding:0 12px 12px;text-align:right"><button class="btn" data-act="dump">Zet in mijn lijst</button></div></div>`;
   h+=`<h3>Nog geen dag <span class="cnt">${A.length}</span></h3>`;
   h+=A.length?listCard(A,{extra:t=>`<button class="mini" data-act="totoday" data-id="${t.id}">Vandaag</button><button class="mini grey" data-act="tomorrow" data-id="${t.id}">Morgen</button>`}):`<div class="card empty">Leeg. Je hoofd is opgeruimd.</div>`;
@@ -962,6 +1008,35 @@ const normT=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const hasSub=t=>!!t.subject&&S.study.subjects.some(s=>s.id===t.subject);
 const todos=sid=>Object.values(S.tasks).filter(t=>!t.type&&!isEv(t)&&t.subject===sid).sort((a,b)=>(a.created||0)-(b.created||0));
 const ttlOf=t=>esc(t.title)+(hasSub(t)?` <span style="opacity:.65">· ${esc(subjById(t.subject).name)}</span>`:'');
+// Deeltaken van een to do kunnen elk in een eigen blok staan: x.d = dag (null = nog geen dag), x.a = beginuur van het blok.
+// Zonder x.d volgen ze de to do zelf. t.date is altijd de eerste dag waarop nog iets open staat.
+const eff=(t,i)=>{const x=t.steps[i];return x.d!==undefined?{d:x.d||null,a:x.a||null}:{d:t.date||null,a:t.around||null}};
+const isSplit=t=>hasSub(t)&&stepsOf(t).some(x=>x.d!==undefined);
+const openIx=t=>stepsOf(t).map((_,i)=>i).filter(i=>!t.steps[i].done);
+const stepsOn=(t,d)=>stepsOf(t).map((_,i)=>i).filter(i=>eff(t,i).d===d);
+const onDay=(t,d)=>t.date===d||(isSplit(t)&&stepsOn(t,d).length>0);
+const doneOn=(t,d)=>{if(t.done||!d||!isSplit(t))return !!t.done;const l=stepsOn(t,d);return l.length>0&&l.every(i=>t.steps[i].done)};
+const openDates=t=>isSplit(t)&&openIx(t).length?openIx(t).map(i=>eff(t,i).d):[t.date||null]; // dagen van wat nog open staat
+function packSteps(t,st,sl){ // st = deeltaken, sl = hun plaats; alles op dezelfde plaats = gewoon weer één geheel
+  const op=st.map((_,i)=>i).filter(i=>!st[i].done),ds=op.filter(i=>sl[i].d).sort((a,b)=>sl[a].d+(sl[a].a||'99')<sl[b].d+(sl[b].a||'99')?-1:1);
+  const f=op.length?(ds.length?sl[ds[0]]:{d:null,a:null}):{d:t.date||null,a:t.around||null};
+  const een=sl.every(s=>s.d===sl[0].d&&s.a===sl[0].a)&&(!op.length||(sl[0].d===f.d&&sl[0].a===f.a));
+  return {date:f.d,around:f.a,steps:st.map((x,i)=>{const {d,a,...o}=x;return een?o:{...o,d:sl[i].d,a:sl[i].a}})};
+}
+const planSteps=(t,ix,d,a)=>packSteps(t,stepsOf(t),stepsOf(t).map((_,i)=>ix.includes(i)?{d:d||null,a:a||null}:eff(t,i)));
+function setSlot(id,ix,d,a){const t=S.tasks[id];if(!t)return;if(!ix||!stepsOf(t).length)upd(id,{date:d||null,around:a||null});else put({...t,...planSteps(t,ix,d,a)})}
+function tickSteps(id,ix,val){ // afvinken onthoudt in welk blok het gedaan is; alles af = to do klaar
+  const t=S.tasks[id];if(!t||!stepsOf(t)[ix[0]])return;
+  const st=t.steps.map((x,i)=>ix.includes(i)?{...x,done:val}:x);
+  if(!hasSub(t)){upd(id,{steps:st});return}
+  const al={},sl=t.steps.map((_,i)=>{const e=eff(t,i);if(!val||!e.d||!ix.includes(i))return e;
+    const m=al[e.d]=al[e.d]||dayAlloc(e.d);for(const [b,l] of m)for(const q of l)if(q.t.id===id&&(!q.ix||q.ix.includes(i)))return {d:e.d,a:S.tasks[b].start};return e});
+  put({...t,...withSteps({...t},st),...packSteps(t,st,sl)});
+}
+function moveOpen(id,from,d){ // enkel wat op 'from' openstaat verhuist naar dag d
+  const t=S.tasks[id];if(!t)return;if(!isSplit(t)){upd(id,{date:d,around:null});return}
+  const ix=openIx(t).filter(i=>from(eff(t,i).d));setSlot(id,ix.length?ix:openIx(t),d,null);
+}
 function addTodo(sid,txt){ // "1-9" of "Hoofdstuk 1-9" maakt er negen
   const have=new Set(todos(sid).map(t=>normT(t.title))),l=[];
   String(txt).split(/\r?\n/).map(x=>x.replace(/^[-*•\s]+/,'').trim()).filter(Boolean).forEach(x=>{
@@ -973,24 +1048,28 @@ function addTodo(sid,txt){ // "1-9" of "Hoofdstuk 1-9" maakt er negen
   return l.length;
 }
 // Verdeelt de to do's van een dag over de blokken van hun vak. Is het blok voorbij, dan schuift wat open staat naar het volgende.
-function dayAlloc(d){
+function dayAlloc(d){ // blok-id -> [{t, ix}], ix = welke deeltaken (null = de hele to do)
   const m=new Map(),bl=studyOn(d),live=d>=today();
-  all().filter(t=>t.date===d&&hasSub(t)).sort(sortT).forEach(t=>{
+  all().filter(t=>hasSub(t)&&onDay(t,d)).sort(sortT).forEach(t=>{
     const own=bl.filter(s=>s.subject===t.subject);if(!own.length)return;
-    const pref=own.find(s=>s.start===t.around),ok=s=>!live||(isUp(s)&&!s.done);
-    const b=t.done?pref||own[0]:pref&&ok(pref)?pref:own.find(ok)||pref||own[own.length-1];
-    if(!m.has(b.id))m.set(b.id,[]);m.get(b.id).push(t)});
+    const ok=s=>!live||(isUp(s)&&!s.done),plek=(dn,a)=>{const pref=own.find(s=>s.start===a);return dn?pref||own[0]:pref&&ok(pref)?pref:own.find(ok)||pref||own[own.length-1]};
+    const add=(b,ix)=>{if(!m.has(b.id))m.set(b.id,[]);m.get(b.id).push({t,ix})};
+    const n=stepsOf(t).length,sp=isSplit(t);
+    if(!n||(t.done&&!sp)){add(plek(t.done,t.around),null);return}
+    const g=new Map();stepsOn(t,d).forEach(i=>{const b=plek(t.done||t.steps[i].done,eff(t,i).a);if(!g.has(b))g.set(b,[]);g.get(b).push(i)});
+    g.forEach((ix,b)=>add(b,ix.length===n?null:ix))});
   return m;
 }
 const blockTodos=s=>dayAlloc(s.date).get(s.id)||[];
-const todosHtml=l=>l.length?`<div class="ssteps">${l.map(x=>`<button class="sstep ${x.done?'done':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${!!x.done}" title="${esc(x.title)}"><i>${x.done?'✓':''}</i><span>${esc(x.title)}</span></button>${kidsHtml(x)}`).join('')}</div>`:'';
+const partDone=q=>q.ix?q.ix.every(i=>q.t.steps[i].done):!!q.t.done;
+const todosHtml=l=>l.length?`<div class="ssteps">${l.map(q=>{const x=q.t,dn=partDone(q);return `<button class="sstep ${dn?'done':''}" ${q.ix?`data-act="deel" data-ix="${q.ix}"`:'data-act="toggle"'} data-id="${x.id}" aria-pressed="${dn}" title="${esc(x.title)}"><i>${dn?'✓':''}</i><span>${esc(x.title)}${q.ix?' <small class="dl2">deel</small>':''}</span></button>${kidsHtml(x,'',q.ix)}`}).join('')}</div>`:'';
 function vVakken(){
   const td=today(),far='9999',subs=S.study.subjects.map(s=>{const ex=examOf(s);return {s,ex,k:!ex?far:ex<td?far+ex:ex}}).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
   let h=`<h2 class="big">Vakken</h2><p class="sub">Alles wat je per vak moet doen. Zet een to do op een dag en ze staat in je studielijst.</p>`;
   if(!subs.length)return h+`<div class="card empty">Voeg eerst je vakken toe.<br><button class="btn" data-act="subnew" style="margin-top:12px">+ Vak toevoegen</button></div>`;
   h+=`<div class="vakken">`+subs.map(({s,ex})=>{
-    const l=todos(s.id),open=l.filter(t=>!t.done),done=l.filter(t=>t.done),n=ex?diff(td,ex):null,shut=S.vakShut.includes(s.id),free=open.filter(t=>!t.date).length,old=(s.chapters||[]).length;
-    const line=t=>`<div class="vt ${t.done?'done':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><button class="vtt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(x=>x.done).length}/${t.steps.length}</small>`:''}</button>${t.done?'':t.date?`<button class="mini ${t.date<td?'late':'grey'}" data-act="plan" data-id="${t.id}">${t.date===td?'vandaag':t.date===addDays(td,1)?'morgen':esc(shortDate(t.date))}</button>`:`<button class="mini" data-act="plan" data-id="${t.id}">Plan in</button>`}</div>${kidsHtml(t)}`;
+    const l=todos(s.id),open=l.filter(t=>!t.done),done=l.filter(t=>t.done),n=ex?diff(td,ex):null,shut=S.vakShut.includes(s.id),free=open.filter(t=>openDates(t).some(x=>!x)).length,old=(s.chapters||[]).length;
+    const line=t=>`<div class="vt ${t.done?'done':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><button class="vtt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(x=>x.done).length}/${t.steps.length}</small>`:''}</button>${t.done?'':t.date?`<button class="mini ${t.date<td?'late':'grey'}" data-act="plan" data-id="${t.id}">${t.date===td?'vandaag':t.date===addDays(td,1)?'morgen':esc(shortDate(t.date))}</button>`:`<button class="mini" data-act="plan" data-id="${t.id}">Plan in</button>`}</div>${kidsHtml(t,'',null,isSplit(t))}`;
     return `<section class="vak" style="--ec:${s.color}"><div class="vakh"><button class="vn" data-act="vakshut" data-id="${s.id}" aria-expanded="${!shut}">${esc(s.name)} <span style="color:var(--muted)">${shut?'▸':'▾'}</span></button></div>
       <div class="vakm">${ex?`<span class="chip ${n<0?'':n<=3?'red':n<=10?'orange':''}">${n<0?'examen voorbij':n===0?'examen vandaag':n===1?'examen morgen':'examen over '+n+' d'}</span>`:''}${l.length?`<span>${done.length} van ${l.length} klaar${free?` · ${free} zonder dag`:''}</span>`:''}<button class="ve" data-act="subedit" data-id="${s.id}" aria-label="${esc(s.name)} aanpassen">Aanpassen</button></div>
       ${l.length?`<div class="vbar"><i style="width:${Math.round(done.length/l.length*100)}%"></i></div>`:''}
@@ -1002,13 +1081,13 @@ function vVakken(){
 // kiezen uit je vakken voor één dag
 function openPick(d){S.pk=d;S.editId=null;openSheet('pick');renderPick()}
 function renderPick(){
-  const d=S.pk,l=S.study.subjects.map(s=>({s,t:todos(s.id).filter(t=>!t.done&&(!t.date||t.date===d||t.date<today()))})).filter(x=>x.t.length),n=l.reduce((a,x)=>a+x.t.filter(t=>t.date===d).length,0);
+  const d=S.pk,l=S.study.subjects.map(s=>({s,t:todos(s.id).filter(t=>!t.done&&openDates(t).some(x=>!x||x===d||x<today()))})).filter(x=>x.t.length),opD=t=>openDates(t).includes(d),n=l.reduce((a,x)=>a+x.t.filter(opD).length,0);
   $sheet().innerHTML=`<div class="sheettag">Studielijst</div><div class="tin" style="border:0;padding-bottom:2px">${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}</div>
    <p class="hint" style="margin-top:0">${l.length?'Tik aan wat je deze dag wilt doen.':'Alles heeft al een dag. Voeg bij Vakken nieuwe to do\'s toe.'}</p>
-   ${l.map(({s,t})=>`<div class="pickvak"><b>${esc(s.name)}</b><div class="chapchips" style="--ec:${s.color}">${t.map(x=>`<button class="${x.date===d?'on':''}" data-act="pktog" data-id="${x.id}">${x.date===d?'✓ ':'+ '}${esc(x.title)}</button>`).join('')}</div></div>`).join('')}
+   ${l.map(({s,t})=>`<div class="pickvak"><b>${esc(s.name)}</b><div class="chapchips" style="--ec:${s.color}">${t.map(x=>`<button class="${opD(x)?'on':''}" data-act="pktog" data-id="${x.id}">${opD(x)?'✓ ':'+ '}${esc(x.title)}</button>`).join('')}</div></div>`).join('')}
    <div class="sheetfoot"><span class="hint" style="margin:0">${n?pl(n,'to do','to do\'s')+' op deze dag':''}</span><button class="btn" data-act="sheetclose">Klaar</button></div>`;
 }
-const canPick=()=>on('vakken')&&Object.values(S.tasks).some(t=>!t.type&&!t.done&&!t.date&&hasSub(t));
+const canPick=()=>on('vakken')&&Object.values(S.tasks).some(t=>!t.type&&!t.done&&hasSub(t)&&openDates(t).some(x=>!x));
 const isUp=s=>s.date>today()||(s.date===today()&&(s.end||'99')>nowHM());
 const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
 
@@ -1019,9 +1098,13 @@ function leftovers(){ // open deeltaken uit voorbije blokken; staat dezelfde taa
     const ex=examOf(subjById(s.subject)),old=!isUp(s)&&!(ex&&ex<=td),l=[];
     stepsOf(s).forEach((x,i)=>{const k=s.subject+'|'+normT(x.t);if(old&&!x.done&&!x.skip&&!later.has(k))l.push({id:s.id,i,t:x.t,subject:s.subject,date:s.date});later.add(k)});
     out.unshift(...l)});
+  all().filter(t=>hasSub(t)&&!t.done).forEach(t=>{const ex=examOf(subjById(t.subject));if(ex&&ex<=td)return; // open deeltaken en to do's van een voorbij blok
+    const weg=d=>d&&d>=from&&(d<td?true:d===td&&(l=>l.length&&l.every(s=>s.done||!isUp(s)))(studyOn(d).filter(s=>s.subject===t.subject)));
+    if(!stepsOf(t).length){if(weg(t.date))out.push({id:t.id,ix:null,t:t.title,subject:t.subject,date:t.date});return}
+    openIx(t).forEach(i=>{const d=eff(t,i).d;if(weg(d))out.push({id:t.id,ix:i,t:t.title+' · '+t.steps[i].t,nm:t.steps[i].t,subject:t.subject,date:d})})});
   return out;
 }
-function leftBanner(){const n=!on('studie')?0:leftovers().length;return n?`<button class="leftb" data-act="left"><span>${pl(n,'deeltaak','deeltaken')} niet afgeraakt</span><em>Herplannen</em></button>`:''}
+function leftBanner(){const q=on('studie')?leftovers():[],n=q.length;return n?`<button class="leftb" data-act="left"><span>${q.some(x=>x.ix===null)?pl(n,'taak','taken'):pl(n,'deeltaak','deeltaken')} niet afgeraakt</span><em>Herplannen</em></button>`:''}
 function leftTargets(subject){ // eigen blokken met dit vak en vrije blokken, tot de dag voor het examen
   const td=today(),nh=nowHM(),ex=examOf(subjById(subject)),out=[];
   for(let i=0;i<28&&out.length<40;i++){const d=addDays(td,i);if(ex&&d>=ex)break;
@@ -1039,13 +1122,19 @@ function openLeft(){
 function renderLeft(){
   const {items,sel}=S.lf,n=Object.values(sel).filter(Boolean).length,T={};
   $sheet().innerHTML=`<div class="sheettag">Niet afgeraakt</div><p class="hint" style="margin:0 0 4px">Kies waar je dit verder doet. Voilà stelt alvast een blok voor.</p>
-   ${items.map((x,k)=>{const sub=subjById(x.subject),o=T[x.subject]=T[x.subject]||leftTargets(x.subject);return `<div class="lfrow"><b>${esc(x.t)}</b><small><i style="background:${sub.color}"></i>${esc(sub.name)} · was ${esc(shortDate(x.date))}</small><select class="xsel" data-lf="${k}" aria-label="Verplaats ${esc(x.t)} naar">${o.map(c=>`<option value="${c.v}" ${sel[k]===c.v?'selected':''}>${esc(c.lb)}</option>`).join('')}<option value="" ${!sel[k]?'selected':''}>${o.length?'Nu nog niet':'Geen vrij blok gevonden'}</option><option value="skip" ${sel[k]==='skip'?'selected':''}>Niet meer nodig</option></select></div>`}).join('')}
+   ${items.map((x,k)=>{const sub=subjById(x.subject),o=T[x.subject]=T[x.subject]||leftTargets(x.subject);return `<div class="lfrow"><b>${esc(x.t)}</b><small><i style="background:${sub.color}"></i>${esc(sub.name)} · was ${esc(shortDate(x.date))}</small><select class="xsel" data-lf="${k}" aria-label="Verplaats ${esc(x.t)} naar">${o.map(c=>`<option value="${c.v}" ${sel[k]===c.v?'selected':''}>${esc(c.lb)}</option>`).join('')}<option value="" ${!sel[k]?'selected':''}>${o.length?'Nu nog niet':'Geen vrij blok gevonden'}</option><option value="skip" ${sel[k]==='skip'?'selected':''}>${x.ix!==undefined?'Zonder dag laten':'Niet meer nodig'}</option></select></div>`}).join('')}
    <div class="sheetfoot"><button class="danger" style="color:var(--muted)" data-act="sheetclose">Later</button><button class="btn" data-act="leftgo" ${n?'':'disabled'}>Bevestigen</button></div>`;
+}
+function slotOf(v,subject,made,born){ // gekozen plaats: bestaand blok, vrij blok (wordt gemaakt) of zonder dag
+  if(v==='skip')return {d:null,a:null};const p=v.split('|');let id=p[0]==='b'?p[1]:made[v];
+  if(!id){id=newId();made[v]=id;born.push(id);put({id,type:'study',date:p[1],start:p[2],end:p[3],subject,what:'',done:false,cal:'school',steps:[],created:Date.now()})}
+  const b=S.tasks[id];return b?{d:b.date,a:b.start}:null;
 }
 function moveLeft(){
   const {items,sel}=S.lf,back={},made={},born=[];let mv=0;
   const keep=t=>{if(!back[t.id]&&!born.includes(t.id))back[t.id]={...t}};
   items.forEach((x,k)=>{const v=sel[k],src=S.tasks[x.id];if(!v||!src)return;
+    if(x.ix!==undefined){if(x.ix!==null&&(!src.steps[x.ix]||src.steps[x.ix].t!==x.nm))return;const p=slotOf(v,x.subject,made,born);if(!p)return;keep(src);setSlot(x.id,x.ix===null?null:[x.ix],p.d,p.a);mv++;return}
     let i=stepsOf(src).findIndex(y=>!y.done&&!y.skip&&y.t===x.t);if(i<0)return;const st=stepsOf(src)[i];
     if(v==='skip'){keep(src);put({...src,steps:stepsOf(src).map((y,q)=>q===i?{...y,skip:true}:y)});return}
     const p=v.split('|');let id=p[0]==='b'?p[1]:made[v];
@@ -1077,8 +1166,8 @@ function studyCell(d,list,rowEnd,hgt){
     const t=b.end!==rowEnd?`<small>${esc(b.start)}–${esc(b.end)}</small>`:'';
     if(!s)return dsub?`<button class="scell empty pre ${isNow?'now':''}" style="--ec:${dsub.color}" data-act="snew" data-v="${d}|${b.start}|${b.end}" aria-label="Blok plannen">${t}<span>${esc(dsub.name)}${dp.subjects.length>1?' …':''}</span></button>`:`<button class="scell empty ${isNow?'now':''}" data-act="snew" data-v="${d}|${b.start}|${b.end}" aria-label="Blok plannen">${t}+</button>`;
     const sub=subjById(s.subject);
-    const td_=blockTodos(s),ns=stepsOf(s).length+td_.length,nr=ns+td_.reduce((n,x)=>n+(x.done?0:stepsOf(x).length),0),tt=ns&&hgt-41<nr*19?'':t; // te weinig plaats: de taken gaan voor op het uur
-    return `<div class="scell ${s.done?'done':''} ${isNow?'now':''} ${clash?'clash':''} ${ns?'hassteps':''} ${s.buffer?'buffer':''}" style="--ec:${sub.color}"${clash?` title="Overlapt met ${esc(clash.title)}"`:''}><button class="check" data-act="sdone" data-id="${s.id}" aria-label="Afvinken">${s.done?'✓':''}</button><div class="sbody" data-act="sedit" data-id="${s.id}">${ns?`${tt}<div class="shead"><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b><em class="scount">${stepsOf(s).filter(x=>x.done).length+td_.filter(x=>x.done).length}/${ns}</em></div><div class="sscroll">${todosHtml(td_)}${stepsHtml(s)}</div>`:`${t}<b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b>`}${clash?`<span class="clw">overlapt met ${(EKIND[clash.ekind||'activiteit']||'').toLowerCase()}</span>`:''}</div></div>`;
+    const td_=blockTodos(s),ns=stepsOf(s).length+td_.length,nr=ns+td_.reduce((n,q)=>n+(q.ix?q.ix.length:q.t.done?0:stepsOf(q.t).length),0),tt=ns&&hgt-41<nr*19?'':t; // te weinig plaats: de taken gaan voor op het uur
+    return `<div class="scell ${s.done?'done':''} ${isNow?'now':''} ${clash?'clash':''} ${ns?'hassteps':''} ${s.buffer?'buffer':''}" style="--ec:${sub.color}"${clash?` title="Overlapt met ${esc(clash.title)}"`:''}><button class="check" data-act="sdone" data-id="${s.id}" aria-label="Afvinken">${s.done?'✓':''}</button><div class="sbody" data-act="sedit" data-id="${s.id}">${ns?`${tt}<div class="shead"><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b><em class="scount">${stepsOf(s).filter(x=>x.done).length+td_.filter(partDone).length}/${ns}</em></div><div class="sscroll">${todosHtml(td_)}${stepsHtml(s)}</div>`:`${t}<b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b>`}${clash?`<span class="clw">overlapt met ${(EKIND[clash.ekind||'activiteit']||'').toLowerCase()}</span>`:''}</div></div>`;
   }).join('');
 }
 const HPX=52;
@@ -1102,9 +1191,9 @@ function dayHeadHtml(d,td){
   return `<div class="ch ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)} data-act="dayblocks" data-v="${d}" title="Studie-uren van deze dag aanpassen"><span>${WDS[wdOf(d)]}</span> ${parse(d).getDate()}/${parse(d).getMonth()+1}${ov?' <i class="ovr">✎</i>':''}${fLbl(d)}${ex.map(e=>e.ekind==='examen'?`<em title="${esc(e.title)}">examen</em>`:`<em class="ad" style="--ec:${calOf(e).color}" title="${esc(e.title)}">${esc(e.title)}</em>`).join('')}</div>`;
 }
 function taskCellHtml(d,td,A){
-  const inBlok=new Set();dayAlloc(d).forEach((l,id)=>{const s=S.tasks[id];if(minsOf(s.start,s.end)>=55)l.forEach(t=>inBlok.add(t.id))}); // staat al in een blok
-  const ts=A.filter(t=>t.date===d&&!inBlok.has(t.id)).sort((a,b)=>(a.done-b.done)||sortT(a,b)),dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
-  return `<div class="cc ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)}>${ts.map(t=>`<div class="tcell ${t.done?'done':''} ${t.important?'imp':''} ${t.deadline===d&&!t.done?'dl':''}" style="--ec:${hasSub(t)?subjById(t.subject).color:calOf(t).color}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(s=>s.done).length}/${t.steps.length}</small>`:''}${hasSub(t)?` <small>${esc(subjById(t.subject).name)}</small>`:''}${kidsHtml(t)}</span></div>`).join('')}${dls.map(t=>`<div class="dlc" data-act="edit" data-id="${t.id}"><b>Deadline</b> ${esc(t.title)}</div>`).join('')}<div class="tadd"><button data-act="tnew" data-v="${d}">+ taak</button><button data-act="newev" data-v="${d}">+ activiteit</button>${d>=td&&canPick()?`<button data-act="spick" data-v="${d}">+ uit vakken</button>`:''}</div></div>`;
+  const inBlok=new Set();dayAlloc(d).forEach((l,id)=>{const s=S.tasks[id];if(minsOf(s.start,s.end)>=55)l.forEach(q=>inBlok.add(q.t.id))}); // staat al in een blok
+  const ts=A.filter(t=>onDay(t,d)&&!inBlok.has(t.id)).sort((a,b)=>(doneOn(a,d)-doneOn(b,d))||sortT(a,b)),dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
+  return `<div class="cc ${d===td?'today':''} ${d<td?'past':''}${fCls(d)}"${fSty(d)}>${ts.map(t=>`<div class="tcell ${doneOn(t,d)?'done':''} ${t.important?'imp':''} ${t.deadline===d&&!t.done?'dl':''}" style="--ec:${hasSub(t)?subjById(t.subject).color:calOf(t).color}"><button class="check" ${dayCheck(t,d)} data-id="${t.id}" aria-label="Afvinken">${doneOn(t,d)?'✓':''}</button><span class="tt" data-act="edit" data-id="${t.id}">${t.important?'★ ':''}${esc(t.title)}${t.steps&&t.steps.length?` <small>${t.steps.filter(s=>s.done).length}/${t.steps.length}</small>`:''}${hasSub(t)?` <small>${esc(subjById(t.subject).name)}</small>`:''}${kidsHtml(t,'',doneOn(t,d)?null:dayIx(t,d))}</span></div>`).join('')}${dls.map(t=>`<div class="dlc" data-act="edit" data-id="${t.id}"><b>Deadline</b> ${esc(t.title)}</div>`).join('')}<div class="tadd"><button data-act="tnew" data-v="${d}">+ taak</button><button data-act="newev" data-v="${d}">+ activiteit</button>${d>=td&&canPick()?`<button data-act="spick" data-v="${d}">+ uit vakken</button>`:''}</div></div>`;
 }
 function dayPlanCellHtml(d,td){
   const dp=dayPlan(d),sl=(dp&&dp.subjects||[]).map(subjById);
@@ -1213,7 +1302,7 @@ function buildWorkbook(X){
     let r0=2;
     if(x.tasks){
       rows.push([cell('Taken & deadlines',lab),...days.map(d=>{
-        const ts=A.filter(t=>t.date===d).sort((a,b)=>(a.done-b.done)||sortT(a,b)),dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
+        const ts=A.filter(t=>onDay(t,d)).sort((a,b)=>(a.done-b.done)||sortT(a,b)),dls=A.filter(t=>t.deadline===d&&!t.done&&t.date!==d);
         const allday=x.events?evOn(d).filter(e=>!e.start):[];
         ts.forEach(t=>list.push([d,WD[wdOf(d)],'','','Taak',t.title,hasSub(t)?subjById(t.subject).name:calOf(t).name,t.done?'ja':'nee']));
         dls.forEach(t=>list.push([d,WD[wdOf(d)],'','','Deadline',t.title,calOf(t).name,'nee']));
@@ -1280,7 +1369,7 @@ function weekContents(st,sel){ // sel = gekozen dagen, leeg = de hele week
   return {
     study:mine.filter(t=>t.type==='study'&&inW(t.date)),
     dayplan:mine.filter(t=>t.type==='studyday'&&inW(t.date)),
-    tasks:mine.filter(t=>!t.type&&!isEv(t)&&visible(t)&&inW(t.date)),
+    tasks:mine.filter(t=>!t.type&&!isEv(t)&&visible(t)&&(inW(t.date)||(isSplit(t)&&openDates(t).some(inW)))),
     events:mine.filter(t=>isEv(t)&&visible(t)&&once(t)&&inW(t.date)&&t.ekind!=='examen'),
     exams:mine.filter(t=>isEv(t)&&visible(t)&&once(t)&&inW(t.date)&&t.ekind==='examen'),
     rec:mine.filter(t=>isEv(t)&&visible(t)&&!once(t)&&days.some(d=>occurs(t,d))),
@@ -1304,7 +1393,7 @@ function renderClear(){
 function doClear(){
   const nd=S.cw.days.length,c=weekContents(S.cw.start,S.cw.days),s=S.cw.sel,backup=[];let n=0;
   ['study','dayplan','events','exams'].forEach(k=>{if(s[k])c[k].forEach(t=>{backup.push({...t});del(t.id);n++})});
-  if(s.tasks)c.tasks.forEach(t=>{backup.push({...t});upd(t.id,{date:null});n++});
+  if(s.tasks)c.tasks.forEach(t=>{backup.push({...t});isSplit(t)&&openIx(t).length?setSlot(t.id,openIx(t).filter(i=>c.days.includes(eff(t,i).d)),null,null):upd(t.id,{date:null});n++});
   if(s.rec)c.rec.forEach(t=>{backup.push({...t});const occ=c.days.filter(d=>occurs(t,d));put({...t,skip:[...new Set([...(t.skip||[]),...occ])]});n++});
   S.undo=backup;S.undoDel=null;closeEdit();render();snack(`${nd>1?nd+' dagen':nd?'Dag':'Week'} leeggemaakt (${n} ${n===1?'item':'items'})`);
 }
@@ -1341,12 +1430,19 @@ function readSS(){const g=id=>{const x=document.getElementById(id);return x?x.va
 function readSteps(st){const v={};$sheet().querySelectorAll('.stepedit').forEach(x=>v[x.dataset.i]=x.value.trim());return st.map((x,i)=>v[i]&&v[i]!==x.t?{...x,t:v[i]}:x)}
 function saveSteps(){const t=S.tasks[S.editId];if(!t||!t.steps)return;const st=readSteps(t.steps);if(st.some((x,i)=>x!==t.steps[i]))upd(t.id,{steps:st})}
 function ssOn(){ // welke to do's horen nu bij dit blok
-  if(S.ssPick)return S.ssPick;const o=S.ss.id&&S.tasks[S.ss.id];
-  return S.ssPick=new Set(o&&o.subject===S.ss.subject?blockTodos(o).filter(t=>!t.done).map(t=>t.id):[]);
+  if(S.ssPick)return S.ssPick;const o=S.ss.id&&S.tasks[S.ss.id],l=[]; // sleutel: id, of id#nr voor één deeltaak
+  if(o&&o.subject===S.ss.subject)blockTodos(o).forEach(({t,ix})=>{if(!t.done)l.push(...(stepsOf(t).length?openIx(t).filter(i=>!ix||ix.includes(i)).map(i=>t.id+'#'+i):[t.id]))});
+  return S.ssPick=new Set(l);
 }
+const stepKeys=t=>openIx(t).map(i=>t.id+'#'+i);
 function todoPick(s){
-  const on=ssOn(),l=todos(s.subject).filter(t=>!t.done&&(on.has(t.id)||!t.date||t.date===s.date||t.date<today()));
-  return hasSub({subject:s.subject})&&l.length?`<label>To do's van dit vak</label><div class="chapchips" style="--ec:${subjById(s.subject).color}">${l.map(t=>`<button class="${on.has(t.id)?'on':''}" data-act="sstodo" data-id="${t.id}">${on.has(t.id)?'✓ ':'+ '}${esc(t.title)}</button>`).join('')}</div>`:'';
+  const on=ssOn(),vrij=d=>!d||d===s.date||d<today(),l=todos(s.subject).filter(t=>!t.done&&(on.has(t.id)||stepKeys(t).length||openDates(t).some(vrij)));
+  const chip=(k,a,txt,act,extra)=>`<button class="${a?'on':''}" data-act="${act}" data-id="${k}">${a?'✓ ':'+ '}${esc(txt)}${extra||''}</button>`;
+  return hasSub({subject:s.subject})&&l.length?`<label>To do's van dit vak</label><div class="chapchips" style="--ec:${subjById(s.subject).color}">${l.map(t=>{
+    const ks=stepKeys(t);if(!ks.length)return chip(t.id,on.has(t.id),t.title,'sstodo');
+    const n=ks.filter(k=>on.has(k)).length,el=openDates(t).filter(d=>!vrij(d)).sort()[0];
+    if(!n)return chip(t.id,false,t.title,'ssall',el?` <small>${esc(dagNaam(el))}</small>`:'');
+    return `<div class="chapgrp">${chip(t.id,true,t.title,'ssall',` <small>${n} van ${ks.length}</small>`)}<div>${openIx(t).map(i=>{const k=t.id+'#'+i,d=eff(t,i).d;return chip(k,on.has(k),t.steps[i].t,'sstodo',!on.has(k)&&!vrij(d)?` <small>${esc(dagNaam(d))}</small>`:'')}).join('')}</div></div>`}).join('')}</div>`:'';
 }
 function addSStep(){ // zet wat in het invulveld staat bij de taken van het blok
   S.ss=readSS();const v=S.ssPend.trim();S.ssPend='';
@@ -1412,25 +1508,32 @@ async function studyClick(act,b,e){
     case 'ssstep':case 'ssstepdel':{S.ss=readSS();const i=+b.dataset.i,st=stepsOf(S.ss);S.ss={...S.ss,...(act==='ssstep'?withSteps(S.ss,st.map((x,k)=>k===i?{...x,done:!x.done}:x)):{steps:st.filter((_,k)=>k!==i)})};renderStudySheet();return true}
     case 'ssbuf':S.ss=readSS();S.ss.buffer=v==='1';renderStudySheet();return true;
     case 'left':openLeft();return true;
+    case 'shopcal':S.shopCal=v;lsSet('voila-shop',v);render();return true;
+    case 'shopadd':{const i=document.getElementById('shop-add'),x=i.value;i.value='';addShop(x);const e2=document.getElementById('shop-add');e2&&e2.focus();return true}
+    case 'shopvaak':addShop(v);return true;
+    case 'shopdel':{const t=S.tasks[id];if(t){const bk={...t};del(id);S.undo=[bk];S.undoDel=null;snack(t.title+' verwijderd')}return true}
+    case 'shopclear':{const l=shopItems().filter(t=>t.done).map(t=>({...t}));l.forEach(t=>del(t.id));S.undo=l;S.undoDel=null;snack('Mandje leeggemaakt');return true}
     case 'vakshut':S.vakShut=S.vakShut.includes(id)?S.vakShut.filter(x=>x!==id):[...S.vakShut,id];lsSet('voila-vakdicht',S.vakShut.join());render();return true;
     case 'vakdone':S.vakDone=S.vakDone===id?null:id;render();return true;
     case 'vaddgo':{const i=document.getElementById('vadd-'+id),x=i.value;i.value='';if(x.trim())addTodo(id,x);document.getElementById('vadd-'+id).focus();return true}
     case 'vakoud':{const s=S.study.subjects.find(x=>x.id===id),l=(s&&s.chapters)||[];addTodo(id,l.map(c=>c.t).join('\n'));const klaar=new Set(l.filter(c=>c.done).map(c=>normT(c.t)));todos(id).forEach(t=>{if(!t.done&&klaar.has(normT(t.title)))upd(t.id,{done:true,doneAt:Date.now()})});
       S.study.subjects=S.study.subjects.map(x=>{if(x.id!==id)return x;const {chapters,per,...o}=x;return o});saveStudy();render();toast('Hoofdstukken teruggezet');return true}
     case 'spick':openPick(v);return true;
-    case 'pktog':{const t=S.tasks[id];if(t)upd(id,{date:t.date===S.pk?null:S.pk,around:null});renderPick();return true}
-    case 'resttom':{const td=today(),l=all().filter(t=>t.date===td&&!t.done&&hasSub(t)),bk=l.map(t=>({...t}));l.forEach(t=>upd(t.id,{date:addDays(td,1),around:null}));S.undo=bk;S.undoDel=null;snack(`${pl(l.length,'to do','to do\'s')} naar morgen`);return true}
+    case 'pktog':{const t=S.tasks[id];if(t){const op=openDates(t).includes(S.pk);moveOpen(id,x=>op?x===S.pk:!x||x<today(),op?null:S.pk)}renderPick();return true}
+    case 'resttom':{const td=today(),l=all().filter(t=>onDay(t,td)&&!doneOn(t,td)&&hasSub(t)),bk=l.map(t=>({...t}));l.forEach(t=>moveOpen(t.id,x=>x===td,addDays(td,1)));S.undo=bk;S.undoDel=null;snack(`${pl(l.length,'to do','to do\'s')} naar morgen`);return true}
     case 'leftgo':moveLeft();return true;
     case 'ssstepadd':addSStep();renderStudySheet();document.getElementById('ss-step').focus();return true;
     case 'stimer':S.focusOpen=false;startTimer(Math.max(1,+v));if(pipOK())openPip();else{S.focusOpen=true;renderFocus()}toast('Timer loopt tot het einde van je blok');return true;
     case 'sssub':S.ss=readSS();S.ss.subject=v;S.ssPick=null;renderStudySheet();return true;
     case 'ssdonet':S.ss=readSS();S.ss.done=!S.ss.done;renderStudySheet();return true;
+    case 'ssall':{S.ss=readSS();const on=ssOn(),ks=stepKeys(S.tasks[id]),any=ks.some(k=>on.has(k));ks.forEach(k=>any?on.delete(k):on.add(k));renderStudySheet();return true}
     case 'sstodo':{S.ss=readSS();const on=ssOn();on.has(id)?on.delete(id):on.add(id);renderStudySheet();return true}
     case 'sssave':{addSStep();const s=S.ss;if(!s.subject&&S.study.subjects.length){toast('Kies een vak');return true}if(!s.date||!s.start||!s.end||s.end<=s.start){toast('Controleer de uren');return true}
       S.lastSubj=s.subject;
-      {const on=ssOn(),o=s.id&&S.tasks[s.id],was=o&&o.subject===s.subject?blockTodos(o).filter(t=>!t.done).map(t=>t.id):[];
-       was.filter(i=>!on.has(i)).forEach(i=>upd(i,{date:null,around:null}));
-       on.forEach(i=>{const t=S.tasks[i];if(t&&!t.done&&(t.date!==s.date||(t.around!==s.start&&(!was.includes(i)||t.around||o.start!==s.start))))upd(i,{date:s.date,around:s.start})})}
+      {const on=[...ssOn()],o=s.id&&S.tasks[s.id];S.ssPick=null;const was=o&&o.subject===s.subject?[...(()=>{const n=S.ss;S.ss=o;const q=ssOn();S.ss=n;S.ssPick=null;return q})()]:[];
+       const grp=(l,f)=>{const g={};l.forEach(k=>{const [i,n]=k.split('#');const t=S.tasks[i];if(!t||t.done||(f&&!f(t,n)))return;(g[i]=g[i]||[]).push(n)});return Object.entries(g)};
+       grp(was.filter(k=>!on.includes(k))).forEach(([i,n])=>setSlot(i,n[0]===undefined?null:n.map(Number),null,null));
+       grp(on,(t,n)=>{const e=n===undefined?{d:t.date,a:t.around}:eff(t,+n),k=t.id+(n===undefined?'':'#'+n);return e.d!==s.date||(e.a!==s.start&&(!was.includes(k)||e.a||o.start!==s.start))}).forEach(([i,n])=>setSlot(i,n[0]===undefined?null:n.map(Number),s.date,s.start))}
       if(!s.what||s.what===s.bufTitle){s.what=s.buffer?'Buffer '+subjById(s.subject).name:'';s.bufTitle=s.buffer?s.what:undefined}put({...s,type:'study',cal:'school',id:s.id||newId(),created:s.created||Date.now()});closeEdit();toast(S.ssNew?'Ingepland':'Opgeslagen');return true}
     case 'ssdel':if(!S.delArm){S.ss=readSS();S.delArm=true;renderStudySheet()}else{const i=S.ss.id;closeEdit();del(i);toast('Verwijderd')}return true;
     case 'subnew':{let back=null;if(v==='from'&&S.sheet==='study')back={kind:'ss',obj:readSS(),isNew:S.ssNew};else if(v==='from'&&S.sheet==='sday')back={kind:'sd',obj:{...S.sd}};openSubj({id:'',name:'',color:CAT_COLORS[S.study.subjects.length%CAT_COLORS.length],examDate:null},true,back);return true}
@@ -1479,7 +1582,7 @@ async function studyClick(act,b,e){
   return false;
 }
 
-const VIEWFN={planning:()=>on('studie')?vStudie():vWeek(),vandaag:vVandaag,vakken:vVakken,week:vWeek,deadlines:vDeadlines,inbox:vInbox,instellingen:vInstellingen};
+const VIEWFN={planning:()=>on('studie')?vStudie():vWeek(),vandaag:vVandaag,vakken:vVakken,week:vWeek,deadlines:vDeadlines,inbox:vInbox,boodschappen:vShop,instellingen:vInstellingen};
 
 function render(){
   const app=document.getElementById('app');if(app.hidden&&!USER)return;
@@ -1489,13 +1592,13 @@ function render(){
   const late=A.filter(t=>!t.done&&t.date&&t.date<td).length;
   const dlSoon=A.filter(t=>!t.done&&t.deadline&&diff(td,t.deadline)<=1).length;
   const sync={loading:['','Laden…'],ok:['ok','Gesynchroniseerd'],offline:['warn','Offline — synct later'],error:['warn','Sync-fout — herlaad']}[S.mode]||['',''];
-  const tab=(v,ic,lb,b)=>`<button class="${S.view===v?'on':''}" data-act="view" data-v="${v}">${ic}<div>${lb}${b?`<span class="badge">${b}</span>`:''}</div></button>`;
+  const tab=(v,ic,lb,b)=>`<button class="${S.view===v||(v==='inbox'&&S.view==='boodschappen')?'on':''}" data-act="view" data-v="${v}">${ic}<div>${lb}${b?`<span class="badge">${b}</span>`:''}</div></button>`;
   if(PARTS.some(([k])=>k===S.view)&&!on(S.view))S.view='vandaag';
   const wide=S.view==='planning'&&on('studie')?'wide':S.view==='vakken'?'mid':'';
   app.innerHTML=
     `<header class="${wide}"><h1><i>✓</i>Voilà</h1><div class="hright"><div class="sync"><i class="dot ${sync[0]}"></i><span class="stxt">${sync[1]}</span></div><button class="acct ${S.view==='instellingen'?'on':''}" data-act="view" data-v="instellingen" aria-label="Instellingen">${esc(((USER&&USER.email)||"?")[0])}${S.invites.length?'<span class="adot"></span>':''}</button></div></header>
      <main class="${wide}">${VIEWFN[S.view]()}</main>
-     <nav><div class="in">${tab('vandaag',ICON.sun,'Vandaag',late)}${[['planning',ICON.cal,'Planning'],['vakken',ICON.book,'Vakken'],['deadlines',ICON.clock,'Deadlines',dlSoon],['inbox',ICON.tray,'Hoofd leeg']].filter(x=>on(x[0])).map(x=>tab(...x)).join('')}</div></nav>`;
+     <nav><div class="in">${tab('vandaag',ICON.sun,'Vandaag',late)}${[['planning',ICON.cal,'Planning'],['vakken',ICON.book,'Vakken'],['deadlines',ICON.clock,'Deadlines',dlSoon],[on('inbox')?'inbox':'boodschappen',ICON.tray,on('inbox')?'Hoofd leeg':'Boodschappen']].filter(x=>on(x[0])).map(x=>tab(...x)).join('')}</div></nav>`;
   if(keep){const e=document.getElementById(keep.id);if(e){e.value=keep.v;e.focus({preventScroll:true});try{e.setSelectionRange(keep.s,keep.s)}catch(_){}}}
   if(S.focusOpen)renderFocus();
   renderPip();
@@ -1504,7 +1607,7 @@ function render(){
 // ---------- bladen (sheets) ----------
 const $wrap=()=>document.getElementById('sheetwrap'),$sheet=()=>document.getElementById('sheet');
 function openSheet(kind){S.sheet=kind;S.delArm=false;$wrap().hidden=false}
-function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId){saveTitle(ti.value);saveSteps()}S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.cw=null;S.lf=null;S.pk=null;S.ssPick=null;S.sheet=null;$wrap().hidden=true}
+function closeEdit(){const ti=document.getElementById('e-title');if(ti&&S.editId){saveTitle(ti.value);saveSteps()}S.editId=null;S.ev=null;S.editCal=null;S.ss=null;S.sub=null;S.bed=null;S.sd=null;S.tn=null;S.xp=null;S.cw=null;S.lf=null;S.pk=null;S.ssPick=null;S.verdeel=null;S.sheet=null;$wrap().hidden=true}
 let ptr=false,ptrWait=false;
 addEventListener('pointerdown',()=>{ptr=true},true);
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>{ptr=false;if(ptrWait){ptrWait=false;refreshSheet()}},50),true));
@@ -1515,6 +1618,11 @@ const calPicker=(cur,act)=>`<div class="chips">${allCals().map(c=>`<button class
 // taak
 function openEdit(id){S.editId=id;openSheet('task');renderSheet()}
 function saveTitle(v){const t=S.tasks[S.editId];v=v.trim();if(t&&v&&v!==t.title)upd(t.id,{title:v})}
+function stepSlot(t,i){ // keuzelijst: in welk blok doe je deze deeltaak?
+  if(!on('studie')||!hasSub(t)||t.done||t.steps[i].done)return '';
+  const e=eff(t,i),o=leftTargets(t.subject),cur=e.d&&o.find(c=>{const p=c.v.split('|'),b=p[0]==='b'&&S.tasks[p[1]];return b&&b.date===e.d&&b.start===e.a});
+  return `<select class="xsel slot" data-stp="${i}" aria-label="Blok voor ${esc(t.steps[i].t)}">${!cur&&e.d?`<option value="" selected>${esc(shortDate(e.d))}${e.a?', '+esc(e.a):' · maakt niet uit welk blok'}</option>`:''}<option value="skip" ${e.d?'':'selected'}>Nog geen dag</option>${o.map(c=>`<option value="${c.v}" ${c===cur?'selected':''}>${esc(c.lb)}</option>`).join('')}</select>`;
+}
 function renderSheet(){
   const t=S.tasks[S.editId];const el=$sheet();
   if(!t){closeEdit();return}
@@ -1522,17 +1630,19 @@ function renderSheet(){
   const td=today(),tm=addDays(td,1),nm=addDays(monday(td),7);
   const dp=(v,l)=>`<button class="pick ${t.date===v?'on':''}" data-act="setdate" data-v="${v??''}">${l}</button>`;
   const es=[5,15,30,60,120];
+  const stapjes=`<label>${hasSub(t)?'Deeltaken':'Stapjes — grote taak? Hak hem in mini-stukjes'}</label>
+   <div>${(t.steps||[]).map((s,i)=>`<div class="step ${s.done?'done':''}"><button class="check" data-act="step" data-id="${t.id}" data-i="${i}">${s.done?'✓':''}</button><input class="stepedit" id="e-st-${i}" data-i="${i}" value="${esc(s.t)}" aria-label="Stapje aanpassen" enterkeyhint="done" autocomplete="off"><button class="x" data-act="stepdel" data-i="${i}" aria-label="Verwijder stapje">×</button></div>${S.verdeel===t.id||isSplit(t)?stepSlot(t,i):''}`).join('')}${on('studie')&&hasSub(t)&&!t.done&&openIx(t).length&&(t.steps||[]).length>1&&!isSplit(t)&&S.verdeel!==t.id?'<button class="mini" style="margin:8px 0" data-act="verdeel">Verdelen over verschillende blokken</button>':''}
+   <input class="stepadd" id="e-step" placeholder="+ stapje toevoegen (Enter)" enterkeyhint="done" autocomplete="off"></div>`;
   el.innerHTML=`<input class="tin" id="e-title" value="${esc(t.title)}">
    <label>Wanneer doe je het?</label><div class="chips">${dp(td,'Vandaag')}${dp(tm,'Morgen')}${dp(nm,'Volgende week')}${dp(null,'Nog geen dag')}<input type="date" id="e-date" value="${t.date||''}"></div>
-   ${(()=>{const bl=on('studie')&&hasSub(t)&&t.date?studyOn(t.date).filter(s=>s.subject===t.subject):[];return bl.length?`<label>Ongeveer in welk blok?</label><div class="chips"><button class="pick ${bl.some(s=>s.start===t.around)?'':'on'}" data-act="setaround" data-v="">Maakt niet uit</button>${bl.map(s=>`<button class="pick ${s.start===t.around?'on':''}" data-act="setaround" data-v="${s.start}">${s.start}–${s.end}</button>`).join('')}</div>`:''})()}
+   ${(()=>{const bl=on('studie')&&hasSub(t)&&t.date&&!isSplit(t)?studyOn(t.date).filter(s=>s.subject===t.subject):[];return bl.length?`<label>Ongeveer in welk blok?</label><div class="chips"><button class="pick ${bl.some(s=>s.start===t.around)?'':'on'}" data-act="setaround" data-v="">Maakt niet uit</button>${bl.map(s=>`<button class="pick ${s.start===t.around?'on':''}" data-act="setaround" data-v="${s.start}">${s.start}–${s.end}</button>`).join('')}</div>`:''})()}
+   ${hasSub(t)?stapjes:''}
    ${S.study.subjects.length&&(hasSub(t)||t.cal==='school')?`<label>Vak</label><div class="chips"><button class="pick ${hasSub(t)?'':'on'}" data-act="setsub" data-v="">Geen</button>${S.study.subjects.map(s=>`<button class="pick calpick ${t.subject===s.id?'on':''}" style="--cc:${s.color}" data-act="setsub" data-v="${s.id}"><i style="background:${s.color}"></i>${esc(s.name)}</button>`).join('')}</div>`:''}
    <label>Agenda</label>${calPicker(t.cal||'prive','setcal')}
    <label>Deadline (moet af op)</label><div class="chips"><input type="date" id="e-dl" value="${t.deadline||''}">${t.deadline?`<button class="pick" data-act="cleardl">Geen deadline</button> ${dlChip(t.deadline)}`:''}</div>
    <label>Belangrijk?</label><div class="chips"><button class="pick ${t.important?'impon':''}" data-act="eimp">${t.important?'★ Ja, top-taak':'☆ Nee'}</button></div>
    <label>Hoe lang duurt het ongeveer?</label><div class="chips">${es.map(m=>`<button class="pick ${+t.est===m?'on':''}" data-act="est" data-v="${m}">${fmtMin(m)}</button>`).join('')}</div>
-   <label>Stapjes — grote taak? Hak hem in mini-stukjes</label>
-   <div>${(t.steps||[]).map((s,i)=>`<div class="step ${s.done?'done':''}"><button class="check" data-act="step" data-id="${t.id}" data-i="${i}">${s.done?'✓':''}</button><input class="stepedit" id="e-st-${i}" data-i="${i}" value="${esc(s.t)}" aria-label="Stapje aanpassen" enterkeyhint="done" autocomplete="off"><button class="x" data-act="stepdel" data-i="${i}" aria-label="Verwijder stapje">×</button></div>`).join('')}
-   <input class="stepadd" id="e-step" placeholder="+ stapje toevoegen (Enter)" enterkeyhint="done" autocomplete="off"></div>
+   ${hasSub(t)?'':stapjes}
    <div class="sheetfoot"><button class="danger" data-act="del">${S.delArm?'Zeker? Tik nog eens':'Verwijderen'}</button><button class="btn" data-act="sheetclose">Klaar</button></div>`;
   if(keep){const e=document.getElementById(keep.id);if(e){e.value=keep.v;e.focus({preventScroll:true})}}
 }
@@ -1667,7 +1777,7 @@ function pipClick(e){
   const b=e.target.closest('[data-act]');if(!b)return;
   const v=b.dataset.v,id=b.dataset.id;S.pipMsg=null;
   switch(b.dataset.act){
-    case 'step':{const t=S.tasks[id];if(!t)return;const st=(t.steps||[]).map((s,i)=>i===+b.dataset.i?{...s,done:!s.done}:s);upd(id,{steps:st});if(st.every(s=>s.done))S.pipMsg='Alle stapjes gedaan! Tik op ✓ Klaar.';break}
+    case 'step':{const t=S.tasks[id];if(!t)return;if(hasSub(t)){tickSteps(id,[+b.dataset.i],!t.steps[+b.dataset.i].done);if(S.tasks[id].done)toast(t.title+' is klaar');break}const st=(t.steps||[]).map((s,i)=>i===+b.dataset.i?{...s,done:!s.done}:s);upd(id,{steps:st});if(st.every(s=>s.done))S.pipMsg='Alle stapjes gedaan! Tik op ✓ Klaar.';break}
     case 'pipdone':{const t=pickFocus();if(t){upd(t.id,{done:true,doneAt:Date.now()});stopTimer();S.focusId=null;S.pipMsg=CHEERS[Math.floor(Math.random()*CHEERS.length)]}break}
     case 'pipnext':{const t=pickFocus();if(t){upd(t.id,{order:Date.now()});const nx=all().filter(x=>x.date===today()&&!x.done&&x.id!==t.id).sort(sortT)[0];S.focusId=nx?nx.id:t.id;stopTimer()}break}
     case 'timer':startTimer(+v);break;
@@ -1714,10 +1824,10 @@ document.addEventListener('click',async e=>{
     case 'star':upd(id,{important:!S.tasks[id].important});break;
     case 'edit':case 'plan':openEdit(id);break;
     case 'addbtn':{const i=document.getElementById(b.dataset.for);quickAdd(i);i.focus();break}
-    case 'totoday':upd(id,{date:td});toast('Naar vandaag gezet');break;
+    case 'totoday':moveOpen(id,x=>!x||x<td,td);toast('Naar vandaag gezet');break;
     case 'tomorrow':upd(id,{date:addDays(td,1)});toast('Staat op morgen');break;
     case 'toinbox':upd(id,{date:null});toast('Bij "nog in te plannen" gezet');break;
-    case 'alltoday':all().filter(t=>!t.done&&t.date&&t.date<td).forEach(t=>upd(t.id,{date:td}));break;
+    case 'alltoday':all().filter(t=>!t.done&&t.date&&t.date<td).forEach(t=>moveOpen(t.id,x=>x&&x<td,td));break;
     case 'showdone':S.showDone=!S.showDone;render();break;
     case 'wprev':S.week--;render();break;case 'wnext':S.week++;render();break;case 'wnow':S.week=0;render();break;
     case 'dladd':{const ti=document.getElementById('dl-title'),dd=document.getElementById('dl-date').value;if(!ti.value.trim()){ti.focus();return}addTask(ti.value,{deadline:dd||null});ti.value='';toast('Deadline toegevoegd');break}
@@ -1730,16 +1840,18 @@ document.addEventListener('click',async e=>{
     case 'timer':startTimer(+v);break;
     case 'tstop':stopTimer();renderFocus();break;
     case 'pip':openPip();break;
-    case 'step':{const t=S.tasks[id];const st=(t.steps||[]).map((s,i)=>i===+b.dataset.i?{...s,done:!s.done}:s);upd(id,{steps:st});if(st[+b.dataset.i].done)toast('Stapje gezet');if(S.editId)renderSheet();break}
+    case 'deel':{const t=S.tasks[id],ix=b.dataset.ix.split(',').map(Number);if(t)tickSteps(id,ix,!ix.every(i=>t.steps[i].done));break}
+    case 'step':{const t=S.tasks[id];if(hasSub(t)){saveSteps();const i=+b.dataset.i,v=!t.steps[i].done;tickSteps(id,[i],v);if(v)toast(S.tasks[id].done?t.title+' is klaar':'Stapje gezet');if(S.editId)renderSheet();break}const st=(t.steps||[]).map((s,i)=>i===+b.dataset.i?{...s,done:!s.done}:s);upd(id,{steps:st});if(st[+b.dataset.i].done)toast('Stapje gezet');if(S.editId)renderSheet();break}
     // taak-blad
     case 'setdate':upd(S.editId,{date:v||null});renderSheet();break;
+    case 'verdeel':saveSteps();S.verdeel=S.editId;renderSheet();break;
     case 'setaround':upd(S.editId,{around:v||null});renderSheet();break;
     case 'setsub':upd(S.editId,{subject:v||null});renderSheet();break;
     case 'setcal':upd(S.editId,{cal:v});renderSheet();break;
     case 'cleardl':upd(S.editId,{deadline:null});renderSheet();break;
     case 'eimp':upd(S.editId,{important:!S.tasks[S.editId].important});renderSheet();break;
     case 'est':{const t=S.tasks[S.editId];upd(S.editId,{est:+t.est===+v?null:+v});renderSheet();break}
-    case 'stepdel':{const t=S.tasks[S.editId];upd(t.id,{steps:(t.steps||[]).filter((_,i)=>i!==+b.dataset.i)});renderSheet();break}
+    case 'stepdel':{const t=S.tasks[S.editId];if(isSplit(t)){const keep=t.steps.map((_,i)=>i).filter(i=>i!==+b.dataset.i);put({...t,...(keep.length?packSteps(t,keep.map(i=>t.steps[i]),keep.map(i=>eff(t,i))):{steps:[]})});renderSheet();break}upd(t.id,{steps:(t.steps||[]).filter((_,i)=>i!==+b.dataset.i)});renderSheet();break}
     case 'del':if(!S.delArm){S.delArm=true;renderSheet()}else{const i=S.editId;S.editId=null;closeEdit();del(i);toast('Verwijderd')}break;
     case 'sheetclose':closeEdit();break;
     // activiteiten
@@ -1798,11 +1910,12 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing)return;
   if(t.dataset&&t.dataset.addDate!==undefined){e.preventDefault();quickAdd(t)}
   else if(t.id==='dl-title'){e.preventDefault();document.querySelector('[data-act="dladd"]').click()}
-  else if(t.id==='e-step'){e.preventDefault();const v=t.value.trim();if(!v)return;const k=S.tasks[S.editId];t.value='';upd(k.id,{steps:[...(k.steps||[]),{t:v,done:false}]});renderSheet();document.getElementById('e-step').focus()}
+  else if(t.id==='e-step'){e.preventDefault();const v=t.value.trim();if(!v)return;const k=S.tasks[S.editId];t.value='';{const st=[...(k.steps||[]),{t:v,done:false,...(isSplit(k)?{d:k.date||null,a:k.around||null}:{})}];upd(k.id,{steps:st,...(hasSub(k)&&k.done&&k.steps&&k.steps.length?{done:false,doneAt:null}:{})})};renderSheet();document.getElementById('e-step').focus()}
   else if(t.id==='e-title'){e.preventDefault();saveTitle(t.value);t.blur()}
   else if(t.id&&t.id.startsWith('ev-')){e.preventDefault();document.querySelector('[data-act="evsave"]').click()}
   else if(t.id==='cal-invite'){e.preventDefault();document.querySelector('[data-act="calinvite"]').click()}
   else if(t.classList.contains('stepedit')){e.preventDefault();if(S.sheet==='study')document.getElementById('ss-step').focus();else t.blur()}
+  else if(t.id==='shop-add'){e.preventDefault();const x=t.value;t.value='';addShop(x)}
   else if(t.dataset&&t.dataset.vadd){e.preventDefault();const x=t.value;t.value='';if(x.trim())addTodo(t.dataset.vadd,x)}
   else if(t.id==='ss-step'){e.preventDefault();if(t.value.trim())document.querySelector('[data-act="ssstepadd"]').click();else document.querySelector('[data-act="sssave"]').click()}
   else if(t.id==='ss-what'||t.id==='ss-start'||t.id==='ss-end'){e.preventDefault();document.querySelector('[data-act="sssave"]').click()}
@@ -1812,9 +1925,10 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='authform'){e.preventDefault();doAuth()}});
 document.addEventListener('paste',e=>{ // een hele lijst in één keer plakken
-  const i=e.target;if(!i.dataset||!i.dataset.vadd)return;const x=(e.clipboardData||{getData:()=>''}).getData('text');if(!/\n/.test(x.trim()))return;e.preventDefault();addTodo(i.dataset.vadd,x)});
+  const i=e.target;if(!i.dataset||(!i.dataset.vadd&&i.id!=='shop-add'))return;const x=(e.clipboardData||{getData:()=>''}).getData('text');if(!/\n/.test(x.trim()))return;e.preventDefault();i.id==='shop-add'?addShop(x):addTodo(i.dataset.vadd,x)});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.stp!==undefined&&S.editId){if(t.value){saveSteps();const k=S.tasks[S.editId],p=slotOf(t.value,k.subject,{},[]);if(p)setSlot(k.id,[+t.dataset.stp],p.d,p.a)}renderSheet();return}
   if(t.dataset.lf!==undefined&&S.lf){S.lf.sel[t.dataset.lf]=t.value;const n=Object.values(S.lf.sel).filter(Boolean).length;document.querySelector('[data-act="leftgo"]').disabled=!n;return}
   if((t.id==='xp-from'||t.id==='xp-to')&&S.xp){S.xp[t.id==='xp-from'?'from':'to']=t.value;renderExport();return}if(!S.editId)return;
   if(t.id==='e-title')saveTitle(t.value);

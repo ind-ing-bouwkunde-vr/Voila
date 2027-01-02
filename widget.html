@@ -149,6 +149,17 @@ const evOn=d=>events().filter(e=>occurs(e,d)).sort((a,b)=>(a.start||'')<(b.start
 const sortT=(a,b)=>(b.important?1:0)-(a.important?1:0)||(a.order||a.created||0)-(b.order||b.created||0);
 const subjById=id=>(S.study.subjects||[]).find(s=>s.id===id)||{id:'',name:'Studeren',color:'#8E4459'};
 const studyOn=d=>Object.values(S.tasks).filter(t=>t.type==='study'&&t.date===d).sort((a,b)=>(a.start||'')<(b.start||'')?-1:1);
+// deeltaken kunnen elk op een eigen dag staan (x.d, x.a): zelfde regels als in de app
+const isSub=t=>!!t.subject&&(S.study.subjects||[]).some(s=>s.id===t.subject);
+const eff=(t,x)=>x.d!==undefined?{d:x.d||null,a:x.a||null}:{d:t.date||null,a:t.around||null};
+const partIx=(t,d)=>{if(!isSub(t)||!(t.steps||[]).some(x=>x.d!==undefined))return null;const l=t.steps.map((_,i)=>i).filter(i=>eff(t,t.steps[i]).d===d);return l.length?l:null};
+const doneOn=(t,d)=>{const ix=partIx(t,d);return !!t.done||(!!ix&&ix.every(i=>t.steps[i].done))};
+function tickSteps(t,ix,val){
+  const nu=nowHM(),sl=t.steps.map((x,i)=>{const e=eff(t,x);if(!val||!ix.includes(i)||!e.d)return e;const bl=studyOn(e.d).filter(s=>s.subject===t.subject);if(!bl.length)return e;
+    const pref=bl.find(s=>s.start===e.a),ok=s=>e.d!==today()||(s.end>nu&&!s.done),b=pref&&ok(pref)?pref:bl.find(ok)||pref||bl[bl.length-1];return {d:e.d,a:b.start}});
+  const st=t.steps.map((x,i)=>({...x,done:ix.includes(i)?val:!!x.done,d:sl[i].d,a:sl[i].a})),op=st.filter(x=>!x.done).sort((a,b)=>(a.d||'9')+(a.a||'99')<(b.d||'9')+(b.a||'99')?-1:1);
+  const done=!op.length;upd(t.id,{steps:st,done,doneAt:done?Date.now():null,...(op.length?{date:op[0].d,around:op[0].a}:{})});
+}
 const dayPlan=d=>S.tasks['sd'+d.replace(/-/g,'')]||null;
 
 // ---------- Firebase ----------
@@ -259,11 +270,11 @@ function render(){
     h+=`<div class="card evs"><div class="lbl">In je agenda</div>`+ev.slice(0,4).map(e=>{const c=calById(e.cal||'prive');return `<div class="ev"><i style="background:${c.color}"></i><span class="t">${e.start?esc(e.start):'Hele dag'}</span>${e.ekind==='examen'?'<span class="x">EXAMEN</span>':''}<span class="n">${esc(e.title)}</span></div>`}).join('')+(ev.length>4?`<button class="more" data-act="open" data-v="planning" style="padding:2px 0 0;text-align:left">+${ev.length-4} meer</button>`:'')+`</div>`;
   }
   // taken van vandaag
-  const A=all(),mine=A.filter(t=>t.date===td);
-  const open=mine.filter(t=>!t.done).sort(sortT),done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const A=all(),mine=A.filter(t=>t.date===td||partIx(t,td));
+  const open=mine.filter(t=>!doneOn(t,td)).sort(sortT),done=mine.filter(t=>doneOn(t,td)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const late=A.filter(t=>!t.done&&t.date&&t.date<td).sort((a,b)=>a.date<b.date?-1:1);
   const pct=mine.length?Math.round(done.length/mine.length*100):0;
-  const row=(t,tag)=>`<div class="task ${t.done?'done':''} ${t.important?'imp':''}"><button class="check" data-act="toggle" data-id="${t.id}" aria-label="Afvinken">${t.done?'✓':''}</button><span class="tt" title="${esc(t.title)}">${esc(t.title)}${(S.study.subjects||[]).some(s=>s.id===t.subject)?` <small style="color:var(--muted)">${esc(subjById(t.subject).name)}</small>`:''}</span>${tag||''}${t.important?'<span class="star">★</span>':''}</div>${!t.done&&t.steps&&t.steps.length?`<div class="kids">${t.steps.map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="step" data-id="${t.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:''}`;
+  const row=(t,tag)=>{const ix=tag?null:partIx(t,td),dn=ix?doneOn(t,td):t.done;return `<div class="task ${dn?'done':''} ${t.important?'imp':''}"><button class="check" ${ix?`data-act="deel" data-ix="${ix}"`:'data-act="toggle"'} data-id="${t.id}" aria-label="Afvinken">${dn?'✓':''}</button><span class="tt" title="${esc(t.title)}">${esc(t.title)}${(S.study.subjects||[]).some(s=>s.id===t.subject)?` <small style="color:var(--muted)">${esc(subjById(t.subject).name)}</small>`:''}</span>${tag||''}${t.important?'<span class="star">★</span>':''}</div>${!dn&&t.steps&&t.steps.length?`<div class="kids">${t.steps.map((x,i)=>ix&&!ix.includes(i)?'':`<button class="sstep ${x.done?'done':''}" data-act="step" data-id="${t.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:''}`;}
   h+=`<div class="card tasks"><div class="lbl">Vandaag<span class="cnt">${done.length}/${mine.length} klaar</span></div>${mine.length?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}`;
   h+=open.map(t=>row(t)).join('');
   h+=late.slice(0,3).map(t=>row(t,`<span class="tag">${diff(t.date,td)===1?'gisteren':shortDate(t.date)}</span>`)).join('');
@@ -290,7 +301,7 @@ $w.addEventListener('click',e=>{
     const t=S.tasks[id];if(!t)return;const old=t.steps||[],i=+b.dataset.i,st=old.map((x,k)=>k===i?{...x,done:!x.done}:x);if(!st[i])return;
     const was=old.every(x=>x.done),now=st.every(x=>x.done),done=now?true:was?false:!!t.done;
     if(st[i].done)b.classList.add('done');setTimeout(()=>upd(id,{steps:st,done,doneAt:done?(t.doneAt||Date.now()):null}),st[i].done?160:0);return}
-  if(act==='step'){const t=S.tasks[id],i=+b.dataset.i;if(t&&t.steps&&t.steps[i])upd(id,{steps:t.steps.map((x,k)=>k===i?{...x,done:!x.done}:x)});return}
+  if(act==='step'||act==='deel'){const t=S.tasks[id],ix=act==='deel'?b.dataset.ix.split(',').map(Number):[+b.dataset.i],i=ix[0];if(t&&t.steps&&t.steps[i]&&isSub(t)){tickSteps(t,ix,!ix.every(k=>t.steps[k].done));return}if(t&&t.steps&&t.steps[i])upd(id,{steps:t.steps.map((x,k)=>k===i?{...x,done:!x.done}:x)});return}
   if(act==='toggle'||act==='sdone'){const t=S.tasks[id];if(!t)return;const nd=!t.done;if(nd)b.classList.add('pop');setTimeout(()=>upd(id,{done:nd,doneAt:nd?Date.now():null}),nd?160:0);return}
   if(act==='showdone'){S.showDone=!S.showDone;render();return}
   if(act==='add'){const i=$w.ownerDocument.getElementById('wadd');addTask(i.value);i.value='';i.focus();return}
