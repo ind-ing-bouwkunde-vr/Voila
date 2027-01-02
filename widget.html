@@ -238,7 +238,7 @@ function studyCard(td,nh){
   const ss=studyOn(td).filter(s=>!s.done&&(s.end||'99')>nh);
   if(ss.length){
     const s=ss[0],sub=subjById(s.subject),now=(s.start||'')<=nh,st=s.steps||[];
-    const steps=st.length?`<div style="margin-top:3px">${st.map((x,i)=>`<button class="sstep ${x.done?'done':''}" data-act="sstep" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
+    const steps=st.length?`<div style="margin-top:3px">${st.map((x,i)=>({x,i,p:x.k&&(s.ord||[]).includes(x.k)?s.ord.indexOf(x.k):1e6+i})).sort((a,b)=>a.p-b.p).map(({x,i})=>`<button class="sstep ${x.done?'done':''}" data-act="sstep" data-id="${s.id}" data-i="${i}" aria-pressed="${!!x.done}" title="${esc(x.t)}"><i>${x.done?'✓':''}</i><span>${esc(x.t)}</span></button>`).join('')}</div>`:'';
     return `<div class="card study ${now?'now':''} ${st.length?'hassteps':''}" style="--ec:${sub.color}"><div class="grow"><div class="lbl">${now?'Nu studeren':'Volgend blok'} · ${esc(s.start)}–${esc(s.end)}${st.length?`<span class="n2">${st.filter(x=>x.done).length}/${st.length}</span>`:''}</div><b title="${esc(sub.name)}">${esc(s.what||sub.name)}</b>${steps}</div><button class="okbtn" data-act="sdone" data-id="${s.id}">✓ Klaar</button></div>`;
   }
   const dp=dayPlan(td);
